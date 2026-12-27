@@ -103,7 +103,8 @@ namespace CarMechanicSimulator3D.Bootstrap
             parts[4] = CreatePart(root.transform, "Brake Condition", VehiclePartCondition.PartType.Brakes);
             VehicleWearManager wearManager = root.AddComponent<VehicleWearManager>();
             wearManager.Configure(controller, drivetrain, parts);
-            root.AddComponent<CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics>();
+            CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics diagnostics = root.AddComponent<CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics>();
+            diagnostics.Configure(drivetrain, parts);
             return root;
         }
 
@@ -179,6 +180,8 @@ namespace CarMechanicSimulator3D.Bootstrap
             CarController car = carObject.GetComponent<CarController>();
             DrivetrainSimulator drivetrain = carObject.GetComponent<DrivetrainSimulator>();
             VehicleDashboard dashboard = canvasObject.AddComponent<VehicleDashboard>();
+            CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics diagnostics = carObject.GetComponent<CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics>();
+            VehicleWearManager wearManager = carObject.GetComponent<VehicleWearManager>();
 
             Text speed = CreateText(canvasObject.transform, "Speed", "0 км/ч",
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -65f), new Vector2(300f, 70f), 42);
@@ -202,6 +205,32 @@ namespace CarMechanicSimulator3D.Bootstrap
                 car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-355f, 250f), new Vector2(170f, 75f));
             CreateControl(canvasObject.transform, "▼ GEAR", MobileControlButton.ControlAction.ShiftDown,
                 car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-545f, 250f), new Vector2(170f, 75f));
+
+            DiagnosticsPanel panel = canvasObject.AddComponent<DiagnosticsPanel>();
+            panel.Configure(diagnostics, wearManager);
+            CreateActionButton(canvasObject.transform, "DIAGNOSTICS", new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f), new Vector2(0f, 115f), new Vector2(240f, 70f),
+                panel.ShowReport);
+        }
+
+        private void CreateActionButton(Transform parent, string caption, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 position, Vector2 size, UnityEngine.Events.UnityAction action)
+        {
+            GameObject buttonObject = new GameObject(caption, typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            RectTransform rect = buttonObject.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            buttonObject.GetComponent<Image>().color = new Color(0.1f, 0.28f, 0.18f, 0.9f);
+            buttonObject.GetComponent<Button>().onClick.AddListener(action);
+            Text label = CreateText(buttonObject.transform, "Label", caption, Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero, 22);
+            RectTransform labelRect = label.GetComponent<RectTransform>();
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
         }
 
         private void CreateControl(Transform parent, string caption, MobileControlButton.ControlAction action,
