@@ -310,7 +310,6 @@ namespace CarMechanicSimulator3D.Bootstrap
             DrivetrainSimulator drivetrain = carObject.GetComponent<DrivetrainSimulator>();
             VehicleDashboard dashboard = canvasObject.AddComponent<VehicleDashboard>();
             CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics diagnostics = carObject.GetComponent<CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics>();
-            VehicleWearManager wearManager = carObject.GetComponent<VehicleWearManager>();
             TechnicalViewController technicalView = carObject.GetComponent<TechnicalViewController>();
             WorkshopModeController workshopMode = carObject.GetComponent<WorkshopModeController>();
             VehicleWearManager vehicleWear = carObject.GetComponent<VehicleWearManager>();
@@ -355,7 +354,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             inspectionController.Configure(gameCamera, technicalView, inspectionPanel);
 
             DiagnosticsPanel panel = canvasObject.AddComponent<DiagnosticsPanel>();
-            panel.Configure(diagnostics, wearManager);
+            panel.Configure(diagnostics, servicePanel);
             CreateActionButton(canvasObject.transform, "DIAGNOSTICS", new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 1f), new Vector2(0f, -245f), new Vector2(240f, 62f),
                 panel.ShowReport);
