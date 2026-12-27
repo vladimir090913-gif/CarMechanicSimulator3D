@@ -43,7 +43,10 @@ namespace CarMechanicSimulator3D.Diagnostics
                     if (part == null) continue;
                     report.AppendLine(part.GetStatus());
                     if (part.NeedsService)
+                    {
+                        report.AppendLine("  -> " + part.GetFailureSymptoms());
                         report.AppendLine("  -> Рекомендуется ремонт или замена.");
+                    }
                 }
                 report.AppendLine();
             }
