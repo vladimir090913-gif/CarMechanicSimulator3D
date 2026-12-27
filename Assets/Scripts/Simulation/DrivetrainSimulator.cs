@@ -12,7 +12,8 @@ namespace CarMechanicSimulator3D.Simulation
         [SerializeField] private float idleRpm = 850f;
         [SerializeField] private float redlineRpm = 6500f;
         [SerializeField] private float maxEngineWear = 100f;
-        [SerializeField] private float fuelCapacity = 55f;\n        [SerializeField] private float fuelConsumptionAtLoad = 0.006f;
+        [SerializeField] private float fuelCapacity = 55f;
+        [SerializeField] private float fuelConsumptionAtLoad = 0.006f;
 
         [Header("Transmission")]
         [SerializeField] private float[] gearRatios = { -3.2f, 0f, 3.4f, 2.1f, 1.4f, 1f, 0.8f, 0.65f };
@@ -29,7 +30,9 @@ namespace CarMechanicSimulator3D.Simulation
 
         public float EngineRpm { get; private set; }
         public float EngineTemperature { get; private set; } = 90f;
-        public float FuelLiters { get; private set; } = 42f;\n        public float FuelCapacity => fuelCapacity;\n        public float FuelPercent => fuelCapacity <= 0f ? 0f : Mathf.Clamp01(FuelLiters / fuelCapacity) * 100f;
+        public float FuelLiters { get; private set; } = 42f;
+        public float FuelCapacity => fuelCapacity;
+        public float FuelPercent => fuelCapacity <= 0f ? 0f : Mathf.Clamp01(FuelLiters / fuelCapacity) * 100f;
         public float EngineWear { get; private set; }
         public float ClutchWear { get; private set; }
         public float GearboxWear { get; private set; }
@@ -107,7 +110,11 @@ namespace CarMechanicSimulator3D.Simulation
         public void SetAutomatic(bool enabled) => automaticTransmission = enabled;
         public void SetClutch(float value) => clutchPedal = Mathf.Clamp01(value);
 
-        public void Refuel(float liters)\n        {\n            FuelLiters = Mathf.Clamp(FuelLiters + Mathf.Max(0f, liters), 0f, fuelCapacity);\n            SaveState();\n        }
+        public void Refuel(float liters)
+        {
+            FuelLiters = Mathf.Clamp(FuelLiters + Mathf.Max(0f, liters), 0f, fuelCapacity);
+            SaveState();
+        }
 
         public void SetMechanicalHealth(float engineCondition, float gearboxCondition, float coolingCondition, float clutchCondition)
         {
@@ -150,7 +157,9 @@ namespace CarMechanicSimulator3D.Simulation
             if (gearIndex != 1 && ratio > 0.01f && vehicleSpeedKmh > 1f)
                 targetRpm = Mathf.Max(idleRpm, speedRpm);
             EngineRpm = Mathf.Clamp(Mathf.Lerp(EngineRpm == 0f ? idleRpm : EngineRpm, targetRpm, Time.deltaTime * 4f), idleRpm, redlineRpm);
-            float rpmLoad = Mathf.InverseLerp(idleRpm, redlineRpm, EngineRpm);\n            float fuelUse = (0.0002f + throttle * fuelConsumptionAtLoad * (0.35f + rpmLoad)) * Time.deltaTime;\n            FuelLiters = Mathf.Max(0f, FuelLiters - fuelUse);
+            float rpmLoad = Mathf.InverseLerp(idleRpm, redlineRpm, EngineRpm);
+            float fuelUse = (0.0002f + throttle * fuelConsumptionAtLoad * (0.35f + rpmLoad)) * Time.deltaTime;
+            FuelLiters = Mathf.Max(0f, FuelLiters - fuelUse);
             float targetTemperature = 70f + rpmLoad * 35f + (1f - coolingPartHealth) * 45f;
             EngineTemperature = Mathf.Lerp(EngineTemperature, targetTemperature, Time.deltaTime * 0.02f);
 
