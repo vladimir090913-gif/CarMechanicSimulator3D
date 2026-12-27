@@ -23,7 +23,9 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Technical inspection mode: hide exterior body and reveal engine components.
 - Visible engine, clutch, gearbox, driveshaft, differential, radiator, oil, fuel, battery, four brake assemblies and four suspension assemblies; animated pistons, crankshaft, driveshaft and drive pulley.
 - Tap individual visible mechanical, brake, suspension and electrical parts to inspect condition; route repairs through the paid workshop service menu.
+- Scrollable workshop parts list supports the expanded component catalogue.
 - Battery condition can prevent engine starting when it becomes critically low.
+- Four brake discs/calipers and four suspension struts/control arms have individual condition values and contribute to vehicle handling/braking.
 - Service menu with repair and replacement actions, credits, paid refuelling and lift requirement for replacement.
 - Repair contracts: accept an order for the most worn component, restore it to at least 95% condition and claim a credit reward. Active contract progress is saved.
 - Part condition, replacement history, drivetrain wear, fuel, transmission mode, active repair contract and service credits are saved locally with PlayerPrefs.
