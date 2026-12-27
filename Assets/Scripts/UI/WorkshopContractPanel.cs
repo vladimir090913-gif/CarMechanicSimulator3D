@@ -133,10 +133,12 @@ namespace CarMechanicSimulator3D.UI
                 details.text = "Заказ можно сдать только в мастерской.";
                 return;
             }
-            if (activePart.Condition < 95f)
+            if (!activePart.IsInstalled || activePart.Condition < 95f)
             {
-                details.text = "Деталь ещё не готова. Нужно минимум 95% состояния. Сейчас: " +
-                    activePart.Condition.ToString("0") + "%.";
+                details.text = !activePart.IsInstalled
+                    ? "Компонент ещё не установлен. Установите его и восстановите состояние минимум до 95%."
+                    : "Деталь ещё не готова. Нужно минимум 95% состояния. Сейчас: " +
+                        activePart.Condition.ToString("0") + "%.";
                 return;
             }
             if (service != null) service.AddCredits(reward);
@@ -168,10 +170,11 @@ namespace CarMechanicSimulator3D.UI
             }
 
             details.text = "ЗАКАЗ В РАБОТЕ\n\nДеталь: " + activePart.name +
+                "\nУстановлена: " + (activePart.IsInstalled ? "да" : "нет") +
                 "\nТекущее состояние: " + activePart.Condition.ToString("0") + "%" +
                 "\nТребуется: 95%\n\nНаграда: " + reward + " CR";
             acceptButton.interactable = false;
-            claimButton.interactable = activePart.Condition >= 95f;
+            claimButton.interactable = activePart.IsInstalled && activePart.Condition >= 95f;
         }
 
         private Text MakeText(Transform parent, string value, Vector2 min, Vector2 max, int size)
