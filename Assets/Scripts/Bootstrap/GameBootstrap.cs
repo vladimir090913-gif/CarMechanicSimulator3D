@@ -71,7 +71,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             List<Renderer> bodyRenderers = new List<Renderer>();
 
             bodyRenderers.Add(CreateBodyPart(root.transform, "Lower Body", new Vector3(0f, 0.15f, 0f),
-                new Vector3(1.8f, 0.5f, 3.8f), new Color(0.08f, 0.32f, 0.78f)).GetComponent<Renderer>();
+                new Vector3(1.8f, 0.5f, 3.8f), new Color(0.08f, 0.32f, 0.78f)).GetComponent<Renderer>());
             bodyRenderers.Add(CreateBodyPart(root.transform, "Cabin", new Vector3(0f, 0.62f, -0.25f),
                 new Vector3(1.48f, 0.72f, 1.85f), new Color(0.12f, 0.38f, 0.82f)).GetComponent<Renderer>());
             bodyRenderers.Add(CreateBodyPart(root.transform, "Front Bumper", new Vector3(0f, -0.02f, 1.95f),
