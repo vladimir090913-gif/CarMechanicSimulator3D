@@ -109,6 +109,12 @@ namespace CarMechanicSimulator3D.UI
                 }
             }
             if (activePart == null) return;
+            if (lowest >= 95f)
+            {
+                activePart = null;
+                details.text = "Все детали в хорошем состоянии. Сначала поездите и получите износ, затем возвращайтесь за заказом.";
+                return;
+            }
 
             reward = 350 + Mathf.RoundToInt((100f - activePart.Condition) * 12f);
             active = true;
