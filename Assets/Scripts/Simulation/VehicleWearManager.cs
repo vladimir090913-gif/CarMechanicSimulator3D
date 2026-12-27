@@ -84,6 +84,8 @@ namespace CarMechanicSimulator3D.Simulation
             float coolingHealth = 1f;
             float clutchHealth = 1f;
             float suspensionHealth = 1f;
+            float suspensionHealthSum = 0f;
+            int suspensionPartCount = 0;
             float lubricationHealth = 1f;
             float fuelHealth = 1f;
             float electricalHealth = 1f;
@@ -102,24 +104,28 @@ namespace CarMechanicSimulator3D.Simulation
                         case VehiclePartCondition.PartType.Lubrication: lubricationHealth = Mathf.Min(lubricationHealth, health); break;
                         case VehiclePartCondition.PartType.FuelSystem: fuelHealth = Mathf.Min(fuelHealth, health); break;
                         case VehiclePartCondition.PartType.Electrical: electricalHealth = Mathf.Min(electricalHealth, health); break;
-                        case VehiclePartCondition.PartType.Suspension: suspensionHealth = Mathf.Min(suspensionHealth, health); break;
+                        case VehiclePartCondition.PartType.Suspension:
+                            suspensionHealthSum += health;
+                            suspensionPartCount++;
+                            break;
                     }
                 }
             }
+            if (suspensionPartCount > 0) suspensionHealth = suspensionHealthSum / suspensionPartCount;
             if (drivetrain != null)
                 drivetrain.SetMechanicalHealth(Mathf.Min(engineHealth, Mathf.Min(lubricationHealth, fuelHealth)), gearboxHealth, coolingHealth, clutchHealth, electricalHealth);
             if (car != null)
             {
                 car.SetSuspensionHealth(suspensionHealth);
-                float brakeHealth = 1f;
-                bool hasBrakeParts = false;
+                float brakeHealthSum = 0f;
+                int brakePartCount = 0;
                 foreach (VehiclePartCondition part in parts)
                 {
                     if (part == null || part.Type != VehiclePartCondition.PartType.Brakes) continue;
-                    brakeHealth = Mathf.Min(brakeHealth, part.IsInstalled ? part.Condition / 100f : 0f);
-                    hasBrakeParts = true;
+                    brakeHealthSum += part.IsInstalled ? part.Condition / 100f : 0f;
+                    brakePartCount++;
                 }
-                if (hasBrakeParts) car.SetBrakeHealth(brakeHealth);
+                if (brakePartCount > 0) car.SetBrakeHealth(brakeHealthSum / brakePartCount);
             }
         }
 
