@@ -25,7 +25,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Tap individual visible engine parts to inspect condition.
 - Service menu with repair and replacement actions, credits, paid refuelling and lift requirement for replacement.
 - Repair contracts: accept an order for the most worn component, restore it to at least 95% condition and claim a credit reward. Active contract progress is saved.
-- Part condition, drivetrain wear, transmission mode and service credits are saved locally with PlayerPrefs.
+- Part condition, replacement history, drivetrain wear, fuel, transmission mode, active repair contract and service credits are saved locally with PlayerPrefs.
 
 ### Diagnostics and simulation
 - Technical report with drivetrain and component condition.
