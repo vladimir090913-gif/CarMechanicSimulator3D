@@ -17,6 +17,9 @@ namespace CarMechanicSimulator3D.Simulation
         [SerializeField] private float[] gearRatios = { -3.2f, 0f, 3.4f, 2.1f, 1.4f, 1f, 0.8f, 0.65f };
         [SerializeField] private float finalDrive = 3.9f;
         [SerializeField] private int gearIndex = 2;
+        [SerializeField] private bool automaticTransmission;
+
+        public bool IsAutomatic => automaticTransmission;
 
         [Header("Wear rates per second")]
         [SerializeField] private float engineWearAtRedline = 0.025f;
@@ -51,8 +54,10 @@ namespace CarMechanicSimulator3D.Simulation
             vehicleSpeedKmh = Mathf.Max(0f, speedKmh);
         }
 
-        public void ShiftUp() => ChangeGear(1);
-        public void ShiftDown() => ChangeGear(-1);
+        public void ShiftUp() { automaticTransmission = false; ChangeGear(1); }
+        public void ShiftDown() { automaticTransmission = false; ChangeGear(-1); }
+        public void ToggleAutomatic() => automaticTransmission = !automaticTransmission;
+        public void SetAutomatic(bool enabled) => automaticTransmission = enabled;
 
         private void ChangeGear(int direction)
         {
@@ -86,6 +91,16 @@ namespace CarMechanicSimulator3D.Simulation
             shiftCooldown = Mathf.Max(0f, shiftCooldown - Time.deltaTime);
             if (EngineRpm > redlineRpm * 0.92f)
                 EngineWear = Mathf.Clamp(EngineWear + engineWearAtRedline * Time.deltaTime, 0f, maxEngineWear);
+
+            if (automaticTransmission && shiftCooldown <= 0f)
+            {
+                if (gearIndex == 1 && throttle > 0.05f)
+                    ChangeGear(1);
+                else if (gearIndex >= 2 && gearIndex < gearRatios.Length - 1 && EngineRpm > redlineRpm * 0.84f)
+                    ChangeGear(1);
+                else if (gearIndex > 2 && EngineRpm < idleRpm * 1.65f && vehicleSpeedKmh > 8f)
+                    ChangeGear(-1);
+            }
         }
 
         public string GetDrivetrainStatus()
