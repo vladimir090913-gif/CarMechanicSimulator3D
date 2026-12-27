@@ -25,8 +25,8 @@ namespace CarMechanicSimulator3D.Bootstrap
         {
             if (createDemoEnvironment) CreateEnvironment();
             GameObject car = CreateCar();
-            CreateCamera(car.transform);
-            CreateInterface(car);
+            Camera gameCamera = CreateCamera(car.transform);
+            CreateInterface(car, gameCamera);
         }
 
         private void CreateEnvironment()
@@ -103,12 +103,10 @@ namespace CarMechanicSimulator3D.Bootstrap
             engineBuilder.Build(root.transform, drivetrain);
             TechnicalViewController technicalView = root.AddComponent<TechnicalViewController>();
             technicalView.Configure(bodyRenderers.ToArray(), engineBuilder.EngineParts);
-            VehiclePartCondition[] parts = new VehiclePartCondition[5];
-            parts[0] = CreatePart(root.transform, "Engine Condition", VehiclePartCondition.PartType.Engine);
-            parts[1] = CreatePart(root.transform, "Gearbox Condition", VehiclePartCondition.PartType.Gearbox);
-            parts[2] = CreatePart(root.transform, "Cooling Condition", VehiclePartCondition.PartType.Cooling);
-            parts[3] = CreatePart(root.transform, "Suspension Condition", VehiclePartCondition.PartType.Suspension);
-            parts[4] = CreatePart(root.transform, "Brake Condition", VehiclePartCondition.PartType.Brakes);
+            List<VehiclePartCondition> partList = new List<VehiclePartCondition>(engineBuilder.PartConditions);
+            partList.Add(CreatePart(root.transform, "Suspension Condition", VehiclePartCondition.PartType.Suspension));
+            partList.Add(CreatePart(root.transform, "Brake Condition", VehiclePartCondition.PartType.Brakes));
+            VehiclePartCondition[] parts = partList.ToArray();
             VehicleWearManager wearManager = root.AddComponent<VehicleWearManager>();
             wearManager.Configure(controller, drivetrain, parts);
             CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics diagnostics = root.AddComponent<CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics>();
@@ -152,7 +150,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             return condition;
         }
 
-        private void CreateCamera(Transform target)
+        private Camera CreateCamera(Transform target)
         {
             Camera camera = Camera.main;
             if (camera == null)
@@ -165,9 +163,10 @@ namespace CarMechanicSimulator3D.Bootstrap
             FollowCamera follow = camera.GetComponent<FollowCamera>();
             if (follow == null) follow = camera.gameObject.AddComponent<FollowCamera>();
             follow.SetTarget(target);
+            return camera;
         }
 
-        private void CreateInterface(GameObject carObject)
+        private void CreateInterface(GameObject carObject, Camera gameCamera)
         {
             if (FindObjectOfType<EventSystem>() == null)
             {
@@ -214,6 +213,10 @@ namespace CarMechanicSimulator3D.Bootstrap
                 car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-355f, 250f), new Vector2(170f, 75f));
             CreateControl(canvasObject.transform, "▼ GEAR", MobileControlButton.ControlAction.ShiftDown,
                 car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-545f, 250f), new Vector2(170f, 75f));
+
+            PartInspectionPanel inspectionPanel = canvasObject.AddComponent<PartInspectionPanel>();
+            PartInspectionController inspectionController = gameCamera.gameObject.AddComponent<PartInspectionController>();
+            inspectionController.Configure(gameCamera, technicalView, inspectionPanel);
 
             DiagnosticsPanel panel = canvasObject.AddComponent<DiagnosticsPanel>();
             panel.Configure(diagnostics, wearManager);
