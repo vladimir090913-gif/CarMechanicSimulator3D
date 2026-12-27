@@ -116,6 +116,8 @@ namespace CarMechanicSimulator3D.Mechanics
             part.transform.SetParent(transform, false);
             part.transform.localPosition = position;
             part.transform.localScale = scale;
+            Collider partCollider = part.GetComponent<Collider>();
+            if (partCollider != null) partCollider.isTrigger = true;
             Renderer renderer = part.GetComponent<Renderer>();
             Shader shader = Shader.Find("Standard");
             if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
