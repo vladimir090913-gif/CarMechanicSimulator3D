@@ -11,6 +11,7 @@ namespace CarMechanicSimulator3D.Mechanics
         private Transform pulley;
         private readonly List<GameObject> parts = new List<GameObject>();
         private readonly List<VehiclePartCondition> partConditions = new List<VehiclePartCondition>();
+        private readonly List<Transform> pistons = new List<Transform>();
 
         public GameObject[] EngineParts => parts.ToArray();
         public VehiclePartCondition[] PartConditions => partConditions.ToArray();
@@ -20,6 +21,7 @@ namespace CarMechanicSimulator3D.Mechanics
             drivetrain = simulator;
             parts.Clear();
             partConditions.Clear();
+            pistons.Clear();
 
             AddPart(PrimitiveType.Cube, "Engine Block", new Vector3(0f, 0.45f, 0.78f),
                 new Vector3(0.9f, 0.48f, 0.95f), new Color(0.16f, 0.18f, 0.2f));
@@ -29,8 +31,9 @@ namespace CarMechanicSimulator3D.Mechanics
             for (int i = 0; i < 4; i++)
             {
                 float z = 0.42f + i * 0.23f;
-                AddPart(PrimitiveType.Cylinder, "Piston " + (i + 1), new Vector3(0f, 0.67f, z),
+                GameObject piston = AddPart(PrimitiveType.Cylinder, "Piston " + (i + 1), new Vector3(0f, 0.67f, z),
                     new Vector3(0.16f, 0.12f, 0.16f), new Color(0.72f, 0.68f, 0.48f));
+                pistons.Add(piston.transform);
             }
 
             GameObject crank = AddPart(PrimitiveType.Cylinder, "Crankshaft", new Vector3(0f, 0.25f, 0.78f),
@@ -91,6 +94,13 @@ namespace CarMechanicSimulator3D.Mechanics
             float degrees = rpm * 6f * Time.deltaTime;
             if (crankshaft != null) crankshaft.Rotate(Vector3.right, degrees, Space.Self);
             if (pulley != null) pulley.Rotate(Vector3.right, degrees, Space.Self);
+            for (int i = 0; i < pistons.Count; i++)
+            {
+                float phase = Time.time * rpm * 0.105f + i * Mathf.PI;
+                Vector3 position = pistons[i].localPosition;
+                position.y = 0.67f + Mathf.Sin(phase) * 0.055f;
+                pistons[i].localPosition = position;
+            }
         }
     }
 }
