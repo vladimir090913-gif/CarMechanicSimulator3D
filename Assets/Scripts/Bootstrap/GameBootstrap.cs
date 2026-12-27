@@ -44,6 +44,24 @@ namespace CarMechanicSimulator3D.Bootstrap
             sun.intensity = 1.15f;
             lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
+            GameObject workshopFloor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            workshopFloor.name = "Workshop Service Bay";
+            workshopFloor.transform.position = new Vector3(25f, -0.12f, 0f);
+            workshopFloor.transform.localScale = new Vector3(15f, 0.24f, 14f);
+            workshopFloor.GetComponent<Renderer>().material = MakeMaterial(new Color(0.28f, 0.3f, 0.32f));
+
+            for (int x = 0; x < 2; x++)
+            {
+                for (int z = 0; z < 2; z++)
+                {
+                    GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    post.name = "Hydraulic Lift Post";
+                    post.transform.position = new Vector3(23.4f + x * 3.2f, 1.55f, -2.1f + z * 4.2f);
+                    post.transform.localScale = new Vector3(0.22f, 3.1f, 0.22f);
+                    post.GetComponent<Renderer>().material = MakeMaterial(new Color(0.85f, 0.18f, 0.08f));
+                }
+            }
+
             GameObject[] markers = new GameObject[4];
             Vector3[] positions = {
                 new Vector3(-8f, 0.1f, 12f), new Vector3(8f, 0.1f, 12f),
@@ -102,6 +120,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             EngineAssemblyBuilder engineBuilder = root.AddComponent<EngineAssemblyBuilder>();
             engineBuilder.Build(root.transform, drivetrain);
             TechnicalViewController technicalView = root.AddComponent<TechnicalViewController>();
+            root.AddComponent<WorkshopModeController>();
             technicalView.Configure(bodyRenderers.ToArray(), engineBuilder.EngineParts);
             List<VehiclePartCondition> partList = new List<VehiclePartCondition>(engineBuilder.PartConditions);
             partList.Add(CreatePart(root.transform, "Suspension Condition", VehiclePartCondition.PartType.Suspension));
@@ -190,6 +209,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics diagnostics = carObject.GetComponent<CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics>();
             VehicleWearManager wearManager = carObject.GetComponent<VehicleWearManager>();
             TechnicalViewController technicalView = carObject.GetComponent<TechnicalViewController>();
+            WorkshopModeController workshopMode = carObject.GetComponent<WorkshopModeController>();
 
             Text speed = CreateText(canvasObject.transform, "Speed", "0 км/ч",
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -65f), new Vector2(300f, 70f), 42);
@@ -242,6 +262,9 @@ namespace CarMechanicSimulator3D.Bootstrap
                 drivetrain.ToggleAutomatic);
             TransmissionModeIndicator modeIndicator = modeButton.gameObject.AddComponent<TransmissionModeIndicator>();
             modeIndicator.Configure(drivetrain, modeButton.GetComponentInChildren<Text>());
+            CreateActionButton(canvasObject.transform, "WORKSHOP / TRACK", new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(400f, -70f), new Vector2(260f, 58f),
+                workshopMode.ToggleWorkshop);
         }
 
         private Button CreateActionButton(Transform parent, string caption, Vector2 anchorMin, Vector2 anchorMax,
