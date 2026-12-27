@@ -353,6 +353,8 @@ namespace CarMechanicSimulator3D.Bootstrap
             servicePanel.ConfigureDrivetrain(drivetrain);
             WorkshopContractPanel contracts = canvasObject.AddComponent<WorkshopContractPanel>();
             contracts.Configure(vehicleWear == null ? null : vehicleWear.Parts, workshopMode, servicePanel);
+            VehicleUpgradePanel upgrades = canvasObject.AddComponent<VehicleUpgradePanel>();
+            upgrades.Configure(drivetrain, workshopMode, servicePanel);
             PartInspectionPanel inspectionPanel = canvasObject.AddComponent<PartInspectionPanel>();
             inspectionPanel.ConfigureService(servicePanel);
             PartInspectionController inspectionController = gameCamera.gameObject.AddComponent<PartInspectionController>();
@@ -399,6 +401,9 @@ namespace CarMechanicSimulator3D.Bootstrap
             CreateActionButton(canvasObject.transform, "WORKSHOP CONTRACTS", new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(400f, -295f), new Vector2(260f, 58f),
                 contracts.Open);
+            CreateActionButton(canvasObject.transform, "ENGINE / GEARBOX TUNING", new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(400f, -370f), new Vector2(300f, 58f),
+                upgrades.Open);
         }
 
         private Button CreateActionButton(Transform parent, string caption, Vector2 anchorMin, Vector2 anchorMax,
