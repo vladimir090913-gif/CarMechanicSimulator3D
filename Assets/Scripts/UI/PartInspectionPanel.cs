@@ -55,6 +55,8 @@ namespace CarMechanicSimulator3D.UI
         {
             if (selectedPart == null) return;
             selectedPart.Repair(25f);
+            selectedPart.SaveState();
+            PlayerPrefs.Save();
             infoText.text = selectedPart.GetStatus() + "\nСостояние восстановлено на 25%.";
         }
 
