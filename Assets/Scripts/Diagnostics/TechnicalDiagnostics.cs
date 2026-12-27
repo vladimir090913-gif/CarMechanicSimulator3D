@@ -29,6 +29,10 @@ namespace CarMechanicSimulator3D.Diagnostics
             }
 
             report.AppendLine(drivetrain.GetDrivetrainStatus());
+            if (drivetrain.EngineTemperature >= 110f)
+                report.AppendLine("КРИТИЧЕСКАЯ ТЕМПЕРАТУРА: остановите двигатель и проверьте систему охлаждения.");
+            else if (drivetrain.EngineTemperature >= 100f)
+                report.AppendLine("Температура повышена: проверьте радиатор и систему охлаждения.");
             report.AppendLine();
 
             if (parts != null && parts.Length > 0)
