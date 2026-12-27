@@ -27,7 +27,8 @@ namespace CarMechanicSimulator3D.Simulation
         [SerializeField] private float gearboxWearAtBadShift = 0.04f;
 
         public float EngineRpm { get; private set; }
-        public float EngineTemperature { get; private set; } = 90f;\n        public float FuelLiters { get; private set; } = 42f;\n        public float FuelCapacity => fuelCapacity;\n        public float FuelPercent => fuelCapacity <= 0f ? 0f : Mathf.Clamp01(FuelLiters / fuelCapacity) * 100f;
+        public float EngineTemperature { get; private set; } = 90f;
+        public float FuelLiters { get; private set; } = 42f;\n        public float FuelCapacity => fuelCapacity;\n        public float FuelPercent => fuelCapacity <= 0f ? 0f : Mathf.Clamp01(FuelLiters / fuelCapacity) * 100f;
         public float EngineWear { get; private set; }
         public float ClutchWear { get; private set; }
         public float GearboxWear { get; private set; }
@@ -66,7 +67,8 @@ namespace CarMechanicSimulator3D.Simulation
             ClutchWear = PlayerPrefs.GetFloat(SavePrefix + "ClutchWear", 0f);
             GearboxWear = PlayerPrefs.GetFloat(SavePrefix + "GearboxWear", 0f);
             gearIndex = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "Gear", gearIndex), 0, gearRatios.Length - 1);
-            automaticTransmission = PlayerPrefs.GetInt(SavePrefix + "Automatic", 0) == 1;\n            FuelLiters = Mathf.Clamp(PlayerPrefs.GetFloat(SavePrefix + "FuelLiters", 42f), 0f, fuelCapacity);
+            automaticTransmission = PlayerPrefs.GetInt(SavePrefix + "Automatic", 0) == 1;
+            FuelLiters = Mathf.Clamp(PlayerPrefs.GetFloat(SavePrefix + "FuelLiters", 42f), 0f, fuelCapacity);
         }
 
         public void SaveState()
@@ -75,7 +77,8 @@ namespace CarMechanicSimulator3D.Simulation
             PlayerPrefs.SetFloat(SavePrefix + "ClutchWear", ClutchWear);
             PlayerPrefs.SetFloat(SavePrefix + "GearboxWear", GearboxWear);
             PlayerPrefs.SetInt(SavePrefix + "Gear", gearIndex);
-            PlayerPrefs.SetInt(SavePrefix + "Automatic", automaticTransmission ? 1 : 0);\n            PlayerPrefs.SetFloat(SavePrefix + "FuelLiters", FuelLiters);
+            PlayerPrefs.SetInt(SavePrefix + "Automatic", automaticTransmission ? 1 : 0);
+            PlayerPrefs.SetFloat(SavePrefix + "FuelLiters", FuelLiters);
             PlayerPrefs.Save();
         }
 
