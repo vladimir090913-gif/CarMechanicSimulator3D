@@ -15,6 +15,7 @@ namespace CarMechanicSimulator3D.Simulation
 
         public PartType Type => partType;
         public float Condition => condition;
+        public int ReplacementCount { get; private set; }
         public bool NeedsService => condition <= 35f;
         private string SaveKey => "CMS3D_Part_" + gameObject.name;
 
@@ -22,6 +23,7 @@ namespace CarMechanicSimulator3D.Simulation
         {
             partType = type;
             condition = PlayerPrefs.GetFloat(SaveKey, Mathf.Clamp(initialCondition, 0f, 100f));
+            ReplacementCount = PlayerPrefs.GetInt(SaveKey + "_Replacements", 0);
         }
 
         public void ApplyStress(float stress)
@@ -36,7 +38,18 @@ namespace CarMechanicSimulator3D.Simulation
             SaveState();
         }
 
-        public void SaveState() => PlayerPrefs.SetFloat(SaveKey, condition);
+        public void Replace()
+        {
+            condition = 100f;
+            ReplacementCount++;
+            SaveState();
+        }
+
+        public void SaveState()
+        {
+            PlayerPrefs.SetFloat(SaveKey, condition);
+            PlayerPrefs.SetInt(SaveKey + "_Replacements", ReplacementCount);
+        }
 
         public string GetTechnicalDescription()
         {
@@ -79,7 +92,8 @@ namespace CarMechanicSimulator3D.Simulation
         public string GetStatus()
         {
             string state = condition > 75f ? "исправна" : condition > 35f ? "изношена" : "требует ремонта";
-            return $"{partType}: {condition:0}% — {state}";
+            string replacementInfo = ReplacementCount > 0 ? $"; заменена {ReplacementCount} раз" : string.Empty;
+            return $"{partType}: {condition:0}% — {state}{replacementInfo}";
         }
     }
 }
