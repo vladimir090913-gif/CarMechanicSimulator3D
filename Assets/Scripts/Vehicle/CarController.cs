@@ -28,6 +28,7 @@ namespace CarMechanicSimulator3D.Vehicle
         private bool handbrake;
         private DrivetrainSimulator drivetrain;
         private float brakeHealth = 1f;
+        private float suspensionHealth = 1f;
 
         public float SpeedKmh => GetComponent<Rigidbody>().velocity.magnitude * 3.6f;
         public float ThrottleInput => throttle;
@@ -36,6 +37,7 @@ namespace CarMechanicSimulator3D.Vehicle
         public void ConfigureDrivetrain(DrivetrainSimulator simulator) => drivetrain = simulator;
 
         public void SetBrakeHealth(float health) => brakeHealth = Mathf.Clamp01(health);
+        public void SetSuspensionHealth(float health) => suspensionHealth = Mathf.Clamp01(health);
 
         public void SetThrottle(float value) => throttle = Mathf.Clamp01(value);
         public void SetSteering(float value) => steering = Mathf.Clamp(value, -1f, 1f);
@@ -47,8 +49,12 @@ namespace CarMechanicSimulator3D.Vehicle
             if (frontLeft == null || frontRight == null || rearLeft == null || rearRight == null)
                 return;
 
-            frontLeft.steerAngle = steering * maxSteerAngle;
-            frontRight.steerAngle = steering * maxSteerAngle;
+            frontLeft.steerAngle = steering * maxSteerAngle * Mathf.Lerp(0.55f, 1f, suspensionHealth);
+            frontRight.steerAngle = steering * maxSteerAngle * Mathf.Lerp(0.55f, 1f, suspensionHealth);
+            SetGrip(frontLeft, suspensionHealth);
+            SetGrip(frontRight, suspensionHealth);
+            SetGrip(rearLeft, suspensionHealth);
+            SetGrip(rearRight, suspensionHealth);
 
             float gearMultiplier = drivetrain == null ? 1f : drivetrain.DriveTorqueMultiplier;
             float torque = throttle * motorTorque * gearMultiplier;
@@ -65,6 +71,16 @@ namespace CarMechanicSimulator3D.Vehicle
             UpdateWheelVisual(frontRight, frontRightVisual);
             UpdateWheelVisual(rearLeft, rearLeftVisual);
             UpdateWheelVisual(rearRight, rearRightVisual);
+        }
+
+        private static void SetGrip(WheelCollider wheel, float health)
+        {
+            WheelFrictionCurve forward = wheel.forwardFriction;
+            WheelFrictionCurve sideways = wheel.sidewaysFriction;
+            forward.stiffness = Mathf.Lerp(0.55f, 1f, health);
+            sideways.stiffness = Mathf.Lerp(0.5f, 1f, health);
+            wheel.forwardFriction = forward;
+            wheel.sidewaysFriction = sideways;
         }
 
         private static void UpdateWheelVisual(WheelCollider wheel, Transform visual)
