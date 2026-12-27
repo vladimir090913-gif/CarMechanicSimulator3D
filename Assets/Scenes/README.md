@@ -1,0 +1,1 @@
+The Unity Editor creates Main.unity here automatically the first time the project is opened. The scene contains the GameBootstrap component, which builds the demo track, service bay, car, camera, mobile HUD and gameplay systems at runtime.
