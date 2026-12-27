@@ -1,29 +1,53 @@
 # Car Mechanic Simulator 3D
 
-Мобильный 3D-проект автосимулятора на Unity. Проект находится в активной разработке; текущая версия — процедурный игровой прототип, который создаёт демонстрационную сцену при первом открытии в Unity Editor.
+Android-oriented 3D car mechanic and driving simulator prototype built with Unity 6. The repository contains the Unity project source; it is not a prebuilt APK.
 
-## Уже реализовано в исходниках
-- Физическая основа автомобиля на Rigidbody и WheelCollider.
-- Мобильные сенсорные кнопки: газ, тормоз, поворот, ручник и переключение передач.
-- Механическая и автоматическая коробка передач; выбранная передача влияет на крутящий момент на колёсах.
-- Приборная панель: скорость, обороты и текущая передача.
-- Режимы времени: пауза, обычная скорость, замедление и ускорение.
-- Процедурно создаваемые визуальные узлы двигателя, поршни, коленвал, маховик, радиатор и корпус КПП.
-- Технический режим с демонстрацией внутренних узлов, анимацией поршней и коленвала, выбором деталей касанием и индивидуальным ремонтом.
-- Отдельная сервисная зона с подъёмником; можно переключаться между тестовой площадкой и мастерской.
-- Износ двигателя, охлаждения, коробки передач и подвески.
-- Диагностический экран с отчётом и кнопкой ремонта.
-- Плавно следующая за автомобилем камера.
+## Current prototype features
 
-## Открытие проекта
-1. Скачайте или клонируйте весь репозиторий.
-2. Откройте папку проекта через Unity Hub.
-3. Используйте Unity 6 (версия проекта указана в ProjectSettings/ProjectVersion.txt).
-4. Дождитесь импорта пакета Unity UI. При первом открытии редактор автоматически создаст сцену Assets/Scenes/Main.unity.
-5. Откройте сцену Main и нажмите Play.
+### Driving
+- Four-wheel vehicle physics based on Rigidbody and WheelCollider.
+- Touch controls for throttle, brake, steering, handbrake and clutch.
+- Manual transmission with reverse, neutral and six forward ratios.
+- Automatic transmission with basic upshift/downshift logic.
+- Engine RPM, speed and selected gear dashboard.
+- Gear ratio, engine condition, clutch wear, gearbox wear and component health affect delivered wheel torque.
+- Brake wear reduces braking force; suspension wear reduces steering response and tire grip.
 
-## Android
-Для последующей сборки установите Android Build Support, Android SDK & NDK Tools и OpenJDK через Unity Hub. Перед выпуском APK нужно проверить управление на реальном телефоне, физику колёс, производительность, UI на разных разрешениях и отсутствие ошибок в Console.
+### Workshop and service
+- Separate test area and workshop service bay.
+- Hydraulic lift control.
+- Technical inspection mode: hide exterior body and reveal engine components.
+- Animated pistons, crankshaft and drive pulley.
+- Tap individual visible engine parts to inspect condition.
+- Service menu with repair and replacement actions, credits and lift requirement for replacement.
+- Part condition, drivetrain wear, transmission mode and service credits are saved locally with PlayerPrefs.
 
-## Текущие ограничения
-Это ещё не финальная игра и не готовый APK. Демонстрационная машина и моторный отсек пока собираются из стандартных примитивов Unity. Ещё предстоит заменить процедурные примитивы полноценными 3D-моделями и материалами, реализовать реальные операции снятия/установки и покупки деталей, расширить ремонтные сценарии, добавить звуки, сохранения, задания и провести тестирование на Android.
+### Diagnostics and simulation
+- Technical report with drivetrain and component condition.
+- Repair-all option.
+- Pause, slow motion, normal speed and fast-forward controls.
+- Wear increases under high RPM, braking, speed and other simulated loads.
+
+## Open in Unity
+
+1. Download the repository as a ZIP or clone it.
+2. Open the project folder in Unity Hub.
+3. Use Unity 6.0 (the editor version is recorded in ProjectSettings/ProjectVersion.txt).
+4. Wait for package import and script compilation.
+5. The editor setup script creates Assets/Scenes/Main.unity and adds it to Build Settings if it does not exist.
+6. Open Assets/Scenes/Main.unity and press Play.
+7. Project setup can also be run from Car Mechanic Simulator 3D → Prepare Project.
+
+The project uses Unity UI (uGUI). The editor setup configures landscape orientation, the Android application identifier, ARM64 architecture, IL2CPP and Android API 26 minimum.
+
+## Android build preparation
+
+Install Android Build Support, Android SDK & NDK Tools and OpenJDK from Unity Hub. Then switch the Unity build target to Android and build an APK from File → Build Profiles (or Build Settings, depending on editor layout).
+
+Before distributing an APK, the project must be opened and compiled in the actual Unity Editor, tested on a physical Android device, and checked for UI layout, touch input, physics stability, frame rate, memory use and device compatibility.
+
+## Known prototype limitations
+
+This is an early playable systems prototype, not a finished commercial game. The car, engine, workshop and environment are currently assembled from Unity primitive meshes. The service replacement action restores the selected component's condition but does not yet swap a detailed 3D part model. Driving physics and automatic shifting are simplified. There are no production vehicle models, detailed disassembly animations, parts catalogue, missions, save slots, sound design or final visual effects yet. These require additional assets, gameplay work and in-Unity testing.
+
+No APK is published from this repository yet.
