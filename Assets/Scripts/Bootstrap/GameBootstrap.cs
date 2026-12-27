@@ -283,6 +283,8 @@ namespace CarMechanicSimulator3D.Bootstrap
 
             WorkshopServicePanel servicePanel = canvasObject.AddComponent<WorkshopServicePanel>();
             servicePanel.Configure(vehicleWear == null ? null : vehicleWear.Parts, workshopMode);
+            WorkshopContractPanel contracts = canvasObject.AddComponent<WorkshopContractPanel>();
+            contracts.Configure(vehicleWear == null ? null : vehicleWear.Parts, workshopMode, servicePanel);
             PartInspectionPanel inspectionPanel = canvasObject.AddComponent<PartInspectionPanel>();
             PartInspectionController inspectionController = gameCamera.gameObject.AddComponent<PartInspectionController>();
             inspectionController.Configure(gameCamera, technicalView, inspectionPanel);
@@ -320,6 +322,9 @@ namespace CarMechanicSimulator3D.Bootstrap
             CreateActionButton(canvasObject.transform, "SERVICE / PARTS", new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(400f, -220f), new Vector2(260f, 58f),
                 servicePanel.Open);
+            CreateActionButton(canvasObject.transform, "WORKSHOP CONTRACTS", new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(400f, -295f), new Vector2(260f, 58f),
+                contracts.Open);
         }
 
         private Button CreateActionButton(Transform parent, string caption, Vector2 anchorMin, Vector2 anchorMax,
