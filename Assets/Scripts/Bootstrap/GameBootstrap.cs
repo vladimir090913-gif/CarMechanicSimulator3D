@@ -45,6 +45,8 @@ namespace CarMechanicSimulator3D.Bootstrap
             Light sun = lightObject.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.intensity = 1.15f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.8f;
             lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
 
             GameObject workshopFloor = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -52,6 +54,39 @@ namespace CarMechanicSimulator3D.Bootstrap
             workshopFloor.transform.position = new Vector3(25f, -0.12f, 0f);
             workshopFloor.transform.localScale = new Vector3(15f, 0.24f, 14f);
             workshopFloor.GetComponent<Renderer>().material = MakeMaterial(new Color(0.28f, 0.3f, 0.32f));
+
+            CreateWorldBox("Workshop Back Wall", new Vector3(25f, 2.45f, 7.1f),
+                new Vector3(15f, 4.9f, 0.3f), new Color(0.16f, 0.18f, 0.2f));
+            CreateWorldBox("Workshop Side Wall", new Vector3(32.35f, 2.45f, 0f),
+                new Vector3(0.3f, 4.9f, 14f), new Color(0.19f, 0.21f, 0.23f));
+            CreateWorldBox("Tool Cabinet", new Vector3(20.1f, 0.9f, 6.35f),
+                new Vector3(2.4f, 1.8f, 0.75f), new Color(0.08f, 0.12f, 0.16f));
+            CreateWorldBox("Workbench Top", new Vector3(28.3f, 1.05f, 6.2f),
+                new Vector3(3.2f, 0.16f, 0.9f), new Color(0.38f, 0.25f, 0.13f));
+            CreateWorldBox("Workbench Legs", new Vector3(28.3f, 0.52f, 6.2f),
+                new Vector3(2.9f, 1.05f, 0.12f), new Color(0.12f, 0.14f, 0.16f));
+            CreateWorldBox("Workshop Safety Line Left", new Vector3(18.1f, 0.015f, 0f),
+                new Vector3(0.12f, 0.025f, 12.5f), new Color(0.95f, 0.72f, 0.08f));
+            CreateWorldBox("Workshop Safety Line Right", new Vector3(31.9f, 0.015f, 0f),
+                new Vector3(0.12f, 0.025f, 12.5f), new Color(0.95f, 0.72f, 0.08f));
+
+            for (int lamp = 0; lamp < 3; lamp++)
+            {
+                GameObject lampObject = new GameObject("Workshop Ceiling Light " + (lamp + 1));
+                lampObject.transform.position = new Vector3(20.5f + lamp * 4.5f, 4.1f, 0f);
+                Light point = lampObject.AddComponent<Light>();
+                point.type = LightType.Point;
+                point.range = 9f;
+                point.intensity = 1.1f;
+                point.color = new Color(0.82f, 0.9f, 1f);
+                CreateWorldBox("Workshop Lamp Housing " + (lamp + 1),
+                    lampObject.transform.position + Vector3.down * 0.18f,
+                    new Vector3(1.2f, 0.12f, 0.45f), new Color(0.78f, 0.82f, 0.86f));
+            }
+
+            for (int dash = -5; dash <= 5; dash++)
+                CreateWorldBox("Track Center Marking " + dash, new Vector3(0f, 0.012f, dash * 9f),
+                    new Vector3(0.16f, 0.025f, 4f), new Color(0.86f, 0.87f, 0.82f));
 
             for (int x = 0; x < 2; x++)
             {
@@ -78,6 +113,16 @@ namespace CarMechanicSimulator3D.Bootstrap
                 markers[i].transform.localScale = new Vector3(0.35f, 0.5f, 18f);
                 markers[i].GetComponent<Renderer>().material = MakeMaterial(new Color(0.85f, 0.35f, 0.08f));
             }
+        }
+
+        private GameObject CreateWorldBox(string objectName, Vector3 position, Vector3 scale, Color color)
+        {
+            GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = objectName;
+            box.transform.position = position;
+            box.transform.localScale = scale;
+            box.GetComponent<Renderer>().material = MakeMaterial(color);
+            return box;
         }
 
         private GameObject CreateCar()
