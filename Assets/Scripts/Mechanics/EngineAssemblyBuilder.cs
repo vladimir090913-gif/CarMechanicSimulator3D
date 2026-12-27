@@ -24,6 +24,26 @@ namespace CarMechanicSimulator3D.Mechanics
             partConditions.Clear();
             pistons.Clear();
 
+            for (int wheel = 0; wheel < 4; wheel++)
+            {
+                float side = (wheel % 2 == 0) ? -1f : 1f;
+                float axle = wheel < 2 ? 1.25f : -1.25f;
+                GameObject rotor = AddPart(PrimitiveType.Cylinder, "Brake Disc " + (wheel + 1),
+                    new Vector3(side * 0.78f, 0.02f, axle),
+                    new Vector3(0.10f, 0.27f, 0.27f), new Color(0.48f, 0.5f, 0.53f));
+                rotor.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                AddPart(PrimitiveType.Cube, "Brake Caliper " + (wheel + 1),
+                    new Vector3(side * 0.82f, 0.08f, axle + 0.18f),
+                    new Vector3(0.16f, 0.28f, 0.18f), new Color(0.72f, 0.12f, 0.06f));
+                GameObject strut = AddPart(PrimitiveType.Cylinder, "Suspension Strut " + (wheel + 1),
+                    new Vector3(side * 0.72f, 0.38f, axle),
+                    new Vector3(0.08f, 0.42f, 0.08f), new Color(0.2f, 0.23f, 0.26f));
+                strut.transform.localRotation = Quaternion.Euler(0f, 0f, 18f * side);
+                AddPart(PrimitiveType.Cube, "Suspension Control Arm " + (wheel + 1),
+                    new Vector3(side * 0.68f, -0.02f, axle),
+                    new Vector3(0.42f, 0.08f, 0.16f), new Color(0.32f, 0.34f, 0.37f));
+            }
+
             AddPart(PrimitiveType.Cube, "Engine Block", new Vector3(0f, 0.45f, 0.78f),
                 new Vector3(0.9f, 0.48f, 0.95f), new Color(0.16f, 0.18f, 0.2f));
             AddPart(PrimitiveType.Cube, "Cylinder Head", new Vector3(0f, 0.77f, 0.78f),
@@ -103,7 +123,9 @@ namespace CarMechanicSimulator3D.Mechanics
             parts.Add(part);
             VehiclePartCondition condition = part.AddComponent<VehiclePartCondition>();
             VehiclePartCondition.PartType type = VehiclePartCondition.PartType.Engine;
-            if (partName.Contains("Gearbox") || partName.Contains("Driveshaft") || partName.Contains("Differential")) type = VehiclePartCondition.PartType.Gearbox;
+            if (partName.Contains("Brake")) type = VehiclePartCondition.PartType.Brakes;
+            else if (partName.Contains("Suspension")) type = VehiclePartCondition.PartType.Suspension;
+            else if (partName.Contains("Gearbox") || partName.Contains("Driveshaft") || partName.Contains("Differential")) type = VehiclePartCondition.PartType.Gearbox;
             else if (partName.Contains("Clutch")) type = VehiclePartCondition.PartType.Clutch;
             else if (partName.Contains("Oil")) type = VehiclePartCondition.PartType.Lubrication;
             else if (partName.Contains("Fuel")) type = VehiclePartCondition.PartType.FuelSystem;
