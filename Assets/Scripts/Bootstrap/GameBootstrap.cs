@@ -210,10 +210,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             TechnicalViewController technicalView = root.AddComponent<TechnicalViewController>();
             root.AddComponent<WorkshopModeController>();
             technicalView.Configure(bodyRenderers.ToArray(), engineBuilder.EngineParts);
-            List<VehiclePartCondition> partList = new List<VehiclePartCondition>(engineBuilder.PartConditions);
-            partList.Add(CreatePart(root.transform, "Suspension Condition", VehiclePartCondition.PartType.Suspension));
-            partList.Add(CreatePart(root.transform, "Brake Condition", VehiclePartCondition.PartType.Brakes));
-            VehiclePartCondition[] parts = partList.ToArray();
+            VehiclePartCondition[] parts = engineBuilder.PartConditions;
             VehicleWearManager wearManager = root.AddComponent<VehicleWearManager>();
             wearManager.Configure(controller, drivetrain, parts);
             CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics diagnostics = root.AddComponent<CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics>();
