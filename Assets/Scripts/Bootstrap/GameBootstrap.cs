@@ -242,7 +242,9 @@ namespace CarMechanicSimulator3D.Bootstrap
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(300f, 48f), 26);
             Text gear = CreateText(canvasObject.transform, "Gear", "1",
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(160f, 48f), 30);
-            dashboard.Configure(car, drivetrain, speed, rpm, gear);
+            Text temperature = CreateText(canvasObject.transform, "Temperature", "90 °C",
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(220f, 42f), 23);
+            dashboard.Configure(car, drivetrain, speed, rpm, gear, temperature);
 
             CreateControl(canvasObject.transform, "◀", MobileControlButton.ControlAction.SteerLeft,
                 car, drivetrain, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(125f, 115f));
