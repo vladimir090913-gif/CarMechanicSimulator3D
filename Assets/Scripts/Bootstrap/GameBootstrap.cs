@@ -98,6 +98,7 @@ namespace CarMechanicSimulator3D.Bootstrap
 
             DrivetrainSimulator drivetrain = root.AddComponent<DrivetrainSimulator>();
             drivetrain.Configure(controller);
+            controller.ConfigureDrivetrain(drivetrain);
             EngineAssemblyBuilder engineBuilder = root.AddComponent<EngineAssemblyBuilder>();
             engineBuilder.Build(root.transform, drivetrain);
             TechnicalViewController technicalView = root.AddComponent<TechnicalViewController>();
