@@ -9,11 +9,14 @@ namespace CarMechanicSimulator3D.UI
         private GameObject panel;
         private Text infoText;
         private VehiclePartCondition selectedPart;
+        private WorkshopServicePanel servicePanel;
 
         private void Awake()
         {
             Build();
         }
+
+        public void ConfigureService(WorkshopServicePanel service) => servicePanel = service;
 
         public void Show(VehiclePartCondition part)
         {
@@ -48,18 +51,17 @@ namespace CarMechanicSimulator3D.UI
                 new Vector2(0.96f, 0.94f), 25);
             infoText.alignment = TextAnchor.MiddleCenter;
             infoText.fontSize = 19;
-            CreateButton(panel.transform, "ПОЧИНИТЬ", new Vector2(-145f, 42f), RepairSelected);
+            CreateButton(panel.transform, "В МАСТЕРСКУЮ", new Vector2(-145f, 42f), OpenServiceForSelected);
             CreateButton(panel.transform, "ЗАКРЫТЬ", new Vector2(145f, 42f), Hide);
             panel.SetActive(false);
         }
 
-        private void RepairSelected()
+        private void OpenServiceForSelected()
         {
-            if (selectedPart == null) return;
-            selectedPart.Repair(25f);
-            selectedPart.SaveState();
-            PlayerPrefs.Save();
-            infoText.text = selectedPart.GetStatus() + "\nСостояние восстановлено на 25%.";
+            if (selectedPart == null || servicePanel == null) return;
+            VehiclePartCondition part = selectedPart;
+            Hide();
+            servicePanel.OpenForPart(part);
         }
 
         private Text CreateText(Transform parent, string name, Vector2 min, Vector2 max, int fontSize)
