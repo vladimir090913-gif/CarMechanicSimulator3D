@@ -72,8 +72,9 @@ namespace CarMechanicSimulator3D.UI
                     VehiclePartCondition part = parts[i];
                     if (part == null) continue;
                     int index = i;
-                    Button button = MakeButton(list.transform, part.name, new Vector2(0f, -i * 43f),
-                        new Vector2(0.7f, 38f), () => SelectPart(index));
+                    Button button = MakeButton(list.transform, part.name, new Vector2(380f, -i * 33f),
+                        new Vector2(760f, 30f), () => SelectPart(index));
+                    button.gameObject.name = "Part " + i;
                     Text label = button.GetComponentInChildren<Text>();
                     label.alignment = TextAnchor.MiddleLeft;
                     label.text = part.name + " — " + part.Condition.ToString("0") + "%";
