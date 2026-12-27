@@ -106,14 +106,15 @@ namespace CarMechanicSimulator3D.Simulation
             if (car != null)
             {
                 car.SetSuspensionHealth(suspensionHealth);
+                float brakeHealth = 1f;
+                bool hasBrakeParts = false;
                 foreach (VehiclePartCondition part in parts)
                 {
-                    if (part != null && part.Type == VehiclePartCondition.PartType.Brakes)
-                    {
-                        car.SetBrakeHealth(part.Condition / 100f);
-                        break;
-                    }
+                    if (part == null || part.Type != VehiclePartCondition.PartType.Brakes) continue;
+                    brakeHealth = Mathf.Min(brakeHealth, part.Condition / 100f);
+                    hasBrakeParts = true;
                 }
+                if (hasBrakeParts) car.SetBrakeHealth(brakeHealth);
             }
         }
 
