@@ -16,11 +16,12 @@ namespace CarMechanicSimulator3D.Simulation
         public PartType Type => partType;
         public float Condition => condition;
         public bool NeedsService => condition <= 35f;
+        private string SaveKey => "CMS3D_Part_" + gameObject.name;
 
         public void Configure(PartType type, float initialCondition = 100f)
         {
             partType = type;
-            condition = Mathf.Clamp(initialCondition, 0f, 100f);
+            condition = PlayerPrefs.GetFloat(SaveKey, Mathf.Clamp(initialCondition, 0f, 100f));
         }
 
         public void ApplyStress(float stress)
@@ -32,7 +33,10 @@ namespace CarMechanicSimulator3D.Simulation
         public void Repair(float amount = 100f)
         {
             condition = Mathf.Clamp(condition + Mathf.Max(0f, amount), 0f, 100f);
+            SaveState();
         }
+
+        public void SaveState() => PlayerPrefs.SetFloat(SaveKey, condition);
 
         public string GetStatus()
         {
