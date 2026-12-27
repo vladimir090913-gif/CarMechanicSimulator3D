@@ -13,14 +13,14 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Engine RPM, speed, selected gear, temperature and fuel dashboard with overheating and low-fuel warnings.
 - Engine start/stop control; the engine shuts down when fuel is exhausted.
 - 55-litre fuel tank with consumption based on engine load, persistent fuel level and paid refuelling in the workshop.
-- Clutch pedal input; shifting without using the clutch increases wear.
-- Gear ratio, engine condition, clutch wear, gearbox wear and component health affect delivered wheel torque.
+- Clutch pedal input; shifting without using the clutch increases clutch and gearbox wear. Unsafe reverse/forward engagement while rolling is blocked, and over-revving downshifts are rejected with gearbox damage.
+- Gear ratio, engine condition, clutch wear, gearbox wear and component health affect delivered wheel torque. A rev limiter reduces torque near redline; critical overheating shuts the engine down.
 - Brake wear reduces braking force; suspension wear reduces steering response and tire grip.
 
 ### Workshop and service
 - Separate test area and workshop service bay.
 - Hydraulic lift control.
-- Technical inspection mode: hide exterior body and reveal engine components.
+- Technical inspection mode: hide exterior body and wheel visuals and reveal engine components.
 - Visible engine, clutch, gearbox, driveshaft, differential, radiator, oil, fuel, battery, four brake assemblies and four suspension assemblies; animated pistons, crankshaft, driveshaft and drive pulley.
 - Tap individual visible mechanical, brake, suspension and electrical parts to inspect condition; route repairs through the paid workshop service menu.
 - Scrollable workshop parts list supports the expanded component catalogue.
@@ -32,7 +32,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 
 ### Diagnostics and simulation
 - Technical report with drivetrain and component condition.
-- Repair-all option.
+- Diagnostics panel with paid-workshop routing; there is no free repair-all shortcut.
 - Pause, slow motion, normal speed and fast-forward controls.
 - Wear increases under high RPM, braking, speed, clutch use and other simulated loads; component wear changes power delivery, grip, steering, cooling and braking.
 
@@ -56,6 +56,6 @@ Before distributing an APK, the project must be opened and compiled in the actua
 
 ## Known prototype limitations
 
-This is an early playable systems prototype, not a finished commercial game. The car, engine, workshop and environment are currently assembled from Unity primitive meshes. The service replacement action restores the selected component's condition and records replacement history, but does not yet swap a detailed 3D part model. Driving physics and automatic shifting are simplified. There are no production vehicle models, detailed disassembly animations, a full multi-car parts catalogue, story campaign, sound design or final visual effects yet. Workshop repair contracts are a first repeatable job loop, not a complete career campaign. These require additional assets, gameplay work and in-Unity testing.
+This is still a development prototype, not a finished commercial game. The car, engine, workshop and environment are assembled from Unity primitive meshes. The replacement action restores the selected component's condition and records replacement history, but does not yet swap a detailed 3D part model. Driving physics and automatic shifting are simplified. There are no production vehicle models, detailed disassembly animations, a full multi-car parts catalogue, story campaign, sound design or final visual effects yet. Workshop repair contracts are a first repeatable job loop, not a complete career campaign. The current source has not yet been compiled or play-tested in Unity; those checks are intentionally deferred until the gameplay implementation is complete.
 
 No APK is published from this repository yet.
