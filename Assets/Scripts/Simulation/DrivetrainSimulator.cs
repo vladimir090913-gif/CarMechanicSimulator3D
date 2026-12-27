@@ -37,7 +37,11 @@ namespace CarMechanicSimulator3D.Simulation
             {
                 float firstGear = Mathf.Abs(gearRatios.Length > 2 ? gearRatios[2] : 1f);
                 float selected = gearRatios[Mathf.Clamp(gearIndex, 0, gearRatios.Length - 1)];
-                return firstGear <= 0.001f ? 0f : selected / firstGear;
+                if (firstGear <= 0.001f) return 0f;
+                float engineHealth = 1f - Mathf.Clamp01(EngineWear / maxEngineWear);
+                float clutchHealth = 1f - Mathf.Clamp01(ClutchWear / 100f) * 0.55f;
+                float gearboxHealth = 1f - Mathf.Clamp01(GearboxWear / 100f) * 0.4f;
+                return selected / firstGear * engineHealth * clutchHealth * gearboxHealth;
             }
         }
         public float EngineHealth => 1f - Mathf.Clamp01(EngineWear / maxEngineWear);
