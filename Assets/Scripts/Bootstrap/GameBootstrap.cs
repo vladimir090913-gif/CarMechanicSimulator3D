@@ -229,6 +229,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             VehicleWearManager wearManager = carObject.GetComponent<VehicleWearManager>();
             TechnicalViewController technicalView = carObject.GetComponent<TechnicalViewController>();
             WorkshopModeController workshopMode = carObject.GetComponent<WorkshopModeController>();
+            VehicleWearManager vehicleWear = carObject.GetComponent<VehicleWearManager>();
 
             Text speed = CreateText(canvasObject.transform, "Speed", "0 км/ч",
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -65f), new Vector2(300f, 70f), 42);
@@ -253,6 +254,8 @@ namespace CarMechanicSimulator3D.Bootstrap
             CreateControl(canvasObject.transform, "▼ GEAR", MobileControlButton.ControlAction.ShiftDown,
                 car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-545f, 250f), new Vector2(170f, 75f));
 
+            WorkshopServicePanel servicePanel = canvasObject.AddComponent<WorkshopServicePanel>();
+            servicePanel.Configure(vehicleWear == null ? null : vehicleWear.Parts, workshopMode);
             PartInspectionPanel inspectionPanel = canvasObject.AddComponent<PartInspectionPanel>();
             PartInspectionController inspectionController = gameCamera.gameObject.AddComponent<PartInspectionController>();
             inspectionController.Configure(gameCamera, technicalView, inspectionPanel);
@@ -287,6 +290,9 @@ namespace CarMechanicSimulator3D.Bootstrap
             CreateActionButton(canvasObject.transform, "LIFT UP / DOWN", new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(400f, -145f), new Vector2(260f, 58f),
                 workshopMode.ToggleLift);
+            CreateActionButton(canvasObject.transform, "SERVICE / PARTS", new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(400f, -220f), new Vector2(260f, 58f),
+                servicePanel.Open);
         }
 
         private Button CreateActionButton(Transform parent, string caption, Vector2 anchorMin, Vector2 anchorMax,
