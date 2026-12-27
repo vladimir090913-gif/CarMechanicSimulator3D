@@ -10,6 +10,7 @@ namespace CarMechanicSimulator3D.UI
     {
         private VehiclePartCondition[] parts;
         private WorkshopModeController workshop;
+        private DrivetrainSimulator drivetrain;
         private GameObject window;
         private Text balanceText;
         private Text selectedText;
@@ -25,6 +26,8 @@ namespace CarMechanicSimulator3D.UI
             Build();
             Refresh();
         }
+
+        public void ConfigureDrivetrain(DrivetrainSimulator simulator) => drivetrain = simulator;
 
         public void Open()
         {
@@ -85,6 +88,8 @@ namespace CarMechanicSimulator3D.UI
                 new Vector2(250f, 65f), RepairSelected);
             MakeButton(window.transform, "ЗАМЕНИТЬ", new Vector2(90f, -345f),
                 new Vector2(250f, 65f), ReplaceSelected);
+            MakeButton(window.transform, "ЗАПРАВИТЬ", new Vector2(330f, -345f),
+                new Vector2(190f, 65f), RefuelVehicle);
             MakeButton(window.transform, "ЗАКРЫТЬ", new Vector2(355f, 385f),
                 new Vector2(150f, 55f), () => window.SetActive(false));
             window.SetActive(false);
@@ -94,6 +99,19 @@ namespace CarMechanicSimulator3D.UI
         {
             if (parts == null || index < 0 || index >= parts.Length) return;
             selected = parts[index];
+            Refresh();
+        }
+
+        private void RefuelVehicle()
+        {
+            if (!CanService() || drivetrain == null) return;
+            float missing = drivetrain.FuelCapacity - drivetrain.FuelLiters;
+            if (missing <= 0.05f) { selectedText.text = "Бак уже полный."; return; }
+            int cost = Mathf.CeilToInt(missing * 2f);
+            if (credits < cost) { selectedText.text = "Недостаточно средств. Нужно " + cost + " CR."; return; }
+            credits -= cost;
+            drivetrain.Refuel(missing);
+            SaveCredits();
             Refresh();
         }
 
@@ -154,7 +172,8 @@ namespace CarMechanicSimulator3D.UI
 
         private void Refresh()
         {
-            if (balanceText != null) balanceText.text = "БАЛАНС: " + credits + " CR";
+            if (balanceText != null) balanceText.text = "БАЛАНС: " + credits + " CR" +
+                (drivetrain == null ? "" : " | ТОПЛИВО: " + drivetrain.FuelLiters.ToString("0.0") + " л");
             if (selectedText != null && selected != null)
                 selectedText.text = selected.GetStatus() + "\nРемонт: " +
                     Mathf.CeilToInt((100f - selected.Condition) * 3f) + " CR | Замена: " +
