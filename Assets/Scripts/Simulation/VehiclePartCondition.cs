@@ -17,6 +17,12 @@ namespace CarMechanicSimulator3D.Simulation
         public float Condition => condition;
         public bool NeedsService => condition <= 35f;
 
+        public void Configure(PartType type, float initialCondition = 100f)
+        {
+            partType = type;
+            condition = Mathf.Clamp(initialCondition, 0f, 100f);
+        }
+
         public void ApplyStress(float stress)
         {
             if (stress <= 0f) return;
