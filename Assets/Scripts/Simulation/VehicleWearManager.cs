@@ -14,6 +14,13 @@ namespace CarMechanicSimulator3D.Simulation
         [SerializeField] private float coolingStressAtHighRpm = 0.7f;
         [SerializeField] private float suspensionStressAtSpeed = 0.15f;
 
+        public void Configure(CarController vehicle, DrivetrainSimulator simulator, VehiclePartCondition[] vehicleParts)
+        {
+            car = vehicle;
+            drivetrain = simulator;
+            parts = vehicleParts;
+        }
+
         private void Update()
         {
             if (parts == null || parts.Length == 0) return;
