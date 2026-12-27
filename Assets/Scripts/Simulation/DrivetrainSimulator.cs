@@ -11,7 +11,8 @@ namespace CarMechanicSimulator3D.Simulation
         [Header("Engine")]
         [SerializeField] private float idleRpm = 850f;
         [SerializeField] private float redlineRpm = 6500f;
-        [SerializeField] private float maxEngineWear = 100f;\n        [SerializeField] private float fuelCapacity = 55f;\n        [SerializeField] private float fuelConsumptionAtLoad = 0.006f;
+        [SerializeField] private float maxEngineWear = 100f;
+        [SerializeField] private float fuelCapacity = 55f;\n        [SerializeField] private float fuelConsumptionAtLoad = 0.006f;
 
         [Header("Transmission")]
         [SerializeField] private float[] gearRatios = { -3.2f, 0f, 3.4f, 2.1f, 1.4f, 1f, 0.8f, 0.65f };
@@ -104,7 +105,9 @@ namespace CarMechanicSimulator3D.Simulation
             SaveState();
         }
         public void SetAutomatic(bool enabled) => automaticTransmission = enabled;
-        public void SetClutch(float value) => clutchPedal = Mathf.Clamp01(value);\n\n        public void Refuel(float liters)\n        {\n            FuelLiters = Mathf.Clamp(FuelLiters + Mathf.Max(0f, liters), 0f, fuelCapacity);\n            SaveState();\n        }
+        public void SetClutch(float value) => clutchPedal = Mathf.Clamp01(value);
+
+        public void Refuel(float liters)\n        {\n            FuelLiters = Mathf.Clamp(FuelLiters + Mathf.Max(0f, liters), 0f, fuelCapacity);\n            SaveState();\n        }
 
         public void SetMechanicalHealth(float engineCondition, float gearboxCondition, float coolingCondition, float clutchCondition)
         {
@@ -156,7 +159,8 @@ namespace CarMechanicSimulator3D.Simulation
                 EngineWear = Mathf.Clamp(EngineWear + engineWearAtRedline * Time.deltaTime, 0f, maxEngineWear);
             if (coolingPartHealth < 0.5f && EngineRpm > 2500f)
                 EngineWear = Mathf.Clamp(EngineWear + (1f - coolingPartHealth) * 0.08f * Time.deltaTime, 0f, maxEngineWear);
-            if (FuelLiters <= 0.02f) throttle = 0f;\n            if (EngineTemperature > 110f)
+            if (FuelLiters <= 0.02f) throttle = 0f;
+            if (EngineTemperature > 110f)
                 EngineWear = Mathf.Clamp(EngineWear + (EngineTemperature - 110f) * 0.0015f * Time.deltaTime, 0f, maxEngineWear);
 
             if (automaticTransmission && shiftCooldown <= 0f)
