@@ -263,7 +263,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             Text temperature = CreateText(canvasObject.transform, "Temperature", "90 °C",
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(220f, 42f), 23);
             Text fuel = CreateText(canvasObject.transform, "Fuel", "ТОПЛИВО 42.0 л",
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(180f, -125f), new Vector2(300f, 48f), 24);
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(400f, -365f), new Vector2(280f, 48f), 24);
             dashboard.Configure(car, drivetrain, speed, rpm, gear, temperature, fuel);
 
             CreateControl(canvasObject.transform, "◀", MobileControlButton.ControlAction.SteerLeft,
@@ -316,6 +316,11 @@ namespace CarMechanicSimulator3D.Bootstrap
                 drivetrain.ToggleAutomatic);
             TransmissionModeIndicator modeIndicator = modeButton.gameObject.AddComponent<TransmissionModeIndicator>();
             modeIndicator.Configure(drivetrain, modeButton.GetComponentInChildren<Text>());
+            Button engineButton = CreateActionButton(canvasObject.transform, "ENGINE: ON", new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(150f, -145f), new Vector2(220f, 58f),
+                drivetrain.ToggleEngine);
+            EngineStatusIndicator engineIndicator = engineButton.gameObject.AddComponent<EngineStatusIndicator>();
+            engineIndicator.Configure(drivetrain, engineButton.GetComponentInChildren<Text>());
             CreateActionButton(canvasObject.transform, "WORKSHOP / TRACK", new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(400f, -70f), new Vector2(260f, 58f),
                 workshopMode.ToggleWorkshop);
