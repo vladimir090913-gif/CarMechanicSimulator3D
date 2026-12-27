@@ -179,6 +179,15 @@ namespace CarMechanicSimulator3D.UI
 
         public int Credits => credits;
 
+        public bool TrySpendCredits(int amount)
+        {
+            if (amount < 0 || credits < amount) return false;
+            credits -= amount;
+            SaveCredits();
+            Refresh();
+            return true;
+        }
+
         public void AddCredits(int amount)
         {
             if (amount <= 0) return;
