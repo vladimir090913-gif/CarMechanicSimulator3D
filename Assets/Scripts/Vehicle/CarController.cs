@@ -27,12 +27,15 @@ namespace CarMechanicSimulator3D.Vehicle
         private float brake;
         private bool handbrake;
         private DrivetrainSimulator drivetrain;
+        private float brakeHealth = 1f;
 
         public float SpeedKmh => GetComponent<Rigidbody>().velocity.magnitude * 3.6f;
         public float ThrottleInput => throttle;
         public float BrakeInput => brake;
 
         public void ConfigureDrivetrain(DrivetrainSimulator simulator) => drivetrain = simulator;
+
+        public void SetBrakeHealth(float health) => brakeHealth = Mathf.Clamp01(health);
 
         public void SetThrottle(float value) => throttle = Mathf.Clamp01(value);
         public void SetSteering(float value) => steering = Mathf.Clamp(value, -1f, 1f);
@@ -52,10 +55,10 @@ namespace CarMechanicSimulator3D.Vehicle
             rearLeft.motorTorque = torque;
             rearRight.motorTorque = torque;
 
-            float braking = brake * brakeTorque;
+            float braking = brake * brakeTorque * brakeHealth;
             frontLeft.brakeTorque = braking;
             frontRight.brakeTorque = braking;
-            rearLeft.brakeTorque = braking + (handbrake ? handbrakeTorque : 0f);
+            rearLeft.brakeTorque = braking + (handbrake ? handbrakeTorque * brakeHealth : 0f);
             rearRight.brakeTorque = braking + (handbrake ? handbrakeTorque : 0f);
 
             UpdateWheelVisual(frontLeft, frontLeftVisual);
