@@ -9,7 +9,8 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Touch controls for throttle, brake, steering, handbrake and clutch.
 - Manual transmission with reverse, neutral and six forward ratios.
 - Automatic transmission with basic upshift/downshift logic.
-- Engine RPM, speed and selected gear dashboard.
+- Engine RPM, speed, selected gear and temperature dashboard with overheating warnings.
+- Clutch pedal input; shifting without using the clutch increases wear.
 - Gear ratio, engine condition, clutch wear, gearbox wear and component health affect delivered wheel torque.
 - Brake wear reduces braking force; suspension wear reduces steering response and tire grip.
 
@@ -17,7 +18,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Separate test area and workshop service bay.
 - Hydraulic lift control.
 - Technical inspection mode: hide exterior body and reveal engine components.
-- Animated pistons, crankshaft and drive pulley.
+- Visible engine, clutch, gearbox, driveshaft, differential, radiator, oil and fuel components; animated pistons, crankshaft, driveshaft and drive pulley.
 - Tap individual visible engine parts to inspect condition.
 - Service menu with repair and replacement actions, credits and lift requirement for replacement.
 - Part condition, drivetrain wear, transmission mode and service credits are saved locally with PlayerPrefs.
@@ -26,7 +27,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Technical report with drivetrain and component condition.
 - Repair-all option.
 - Pause, slow motion, normal speed and fast-forward controls.
-- Wear increases under high RPM, braking, speed and other simulated loads.
+- Wear increases under high RPM, braking, speed, clutch use and other simulated loads; component wear changes power delivery, grip, steering, cooling and braking.
 
 ## Open in Unity
 
