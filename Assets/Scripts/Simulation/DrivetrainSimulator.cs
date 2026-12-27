@@ -28,6 +28,15 @@ namespace CarMechanicSimulator3D.Simulation
         public float ClutchWear { get; private set; }
         public float GearboxWear { get; private set; }
         public int CurrentGear => gearIndex - 1;
+        public float DriveTorqueMultiplier
+        {
+            get
+            {
+                float firstGear = Mathf.Abs(gearRatios.Length > 2 ? gearRatios[2] : 1f);
+                float selected = gearRatios[Mathf.Clamp(gearIndex, 0, gearRatios.Length - 1)];
+                return firstGear <= 0.001f ? 0f : selected / firstGear;
+            }
+        }
         public float EngineHealth => 1f - Mathf.Clamp01(EngineWear / maxEngineWear);
 
         private float throttle;
