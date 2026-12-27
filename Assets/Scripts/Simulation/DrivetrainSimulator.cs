@@ -41,7 +41,7 @@ namespace CarMechanicSimulator3D.Simulation
                 float engineHealth = 1f - Mathf.Clamp01(EngineWear / maxEngineWear);
                 float clutchHealth = 1f - Mathf.Clamp01(ClutchWear / 100f) * 0.55f;
                 float gearboxHealth = 1f - Mathf.Clamp01(GearboxWear / 100f) * 0.4f;
-                return selected / firstGear * engineHealth * clutchHealth * gearboxHealth * enginePartHealth * gearboxPartHealth * (1f - clutchPedal);
+                return selected / firstGear * engineHealth * clutchHealth * gearboxHealth * enginePartHealth * gearboxPartHealth * clutchPartHealth * (1f - clutchPedal);
             }
         }
         public float EngineHealth => 1f - Mathf.Clamp01(EngineWear / maxEngineWear);
@@ -53,6 +53,7 @@ namespace CarMechanicSimulator3D.Simulation
         private float clutchPedal;
         private float enginePartHealth = 1f;
         private float gearboxPartHealth = 1f;
+        private float clutchPartHealth = 1f;
         private float coolingPartHealth = 1f;
         private float saveTimer;
         private const string SavePrefix = "CMS3D_Drivetrain_";
@@ -101,11 +102,12 @@ namespace CarMechanicSimulator3D.Simulation
         public void SetAutomatic(bool enabled) => automaticTransmission = enabled;
         public void SetClutch(float value) => clutchPedal = Mathf.Clamp01(value);
 
-        public void SetMechanicalHealth(float engineCondition, float gearboxCondition, float coolingCondition)
+        public void SetMechanicalHealth(float engineCondition, float gearboxCondition, float coolingCondition, float clutchCondition)
         {
             enginePartHealth = Mathf.Clamp01(engineCondition);
             gearboxPartHealth = Mathf.Clamp01(gearboxCondition);
             coolingPartHealth = Mathf.Clamp01(coolingCondition);
+            clutchPartHealth = Mathf.Clamp01(clutchCondition);
         }
 
         private void ChangeGear(int direction, bool automaticShift = false)
