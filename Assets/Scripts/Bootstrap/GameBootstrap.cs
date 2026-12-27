@@ -95,7 +95,15 @@ namespace CarMechanicSimulator3D.Bootstrap
 
             DrivetrainSimulator drivetrain = root.AddComponent<DrivetrainSimulator>();
             drivetrain.Configure(controller);
-            root.AddComponent<VehicleWearManager>();
+            VehiclePartCondition[] parts = new VehiclePartCondition[5];
+            parts[0] = CreatePart(root.transform, "Engine Condition", VehiclePartCondition.PartType.Engine);
+            parts[1] = CreatePart(root.transform, "Gearbox Condition", VehiclePartCondition.PartType.Gearbox);
+            parts[2] = CreatePart(root.transform, "Cooling Condition", VehiclePartCondition.PartType.Cooling);
+            parts[3] = CreatePart(root.transform, "Suspension Condition", VehiclePartCondition.PartType.Suspension);
+            parts[4] = CreatePart(root.transform, "Brake Condition", VehiclePartCondition.PartType.Brakes);
+            VehicleWearManager wearManager = root.AddComponent<VehicleWearManager>();
+            wearManager.Configure(controller, drivetrain, parts);
+            root.AddComponent<CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics>();
             return root;
         }
 
@@ -124,6 +132,15 @@ namespace CarMechanicSimulator3D.Bootstrap
             Destroy(visual.GetComponent<Collider>());
             visual.GetComponent<Renderer>().material = MakeMaterial(new Color(0.055f, 0.055f, 0.06f));
             return wheel;
+        }
+
+        private VehiclePartCondition CreatePart(Transform parent, string partName, VehiclePartCondition.PartType type)
+        {
+            GameObject partObject = new GameObject(partName);
+            partObject.transform.SetParent(parent, false);
+            VehiclePartCondition condition = partObject.AddComponent<VehiclePartCondition>();
+            condition.Configure(type);
+            return condition;
         }
 
         private void CreateCamera(Transform target)
