@@ -10,6 +10,7 @@ namespace CarMechanicSimulator3D.Mechanics
 
         private Rigidbody body;
         public bool IsInWorkshop { get; private set; }
+        public bool IsLifted { get; private set; }
 
         private void Awake()
         {
@@ -19,7 +20,18 @@ namespace CarMechanicSimulator3D.Mechanics
         public void ToggleWorkshop()
         {
             IsInWorkshop = !IsInWorkshop;
+            IsLifted = false;
             MoveTo(IsInWorkshop ? workshopPosition : testAreaPosition);
+        }
+
+        public void ToggleLift()
+        {
+            if (!IsInWorkshop || body == null) return;
+            float liftHeight = 1.35f;
+            body.velocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.position += Vector3.up * (IsLifted ? -liftHeight : liftHeight);
+            IsLifted = !IsLifted;
         }
 
         public void MoveToWorkshop()
