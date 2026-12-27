@@ -15,6 +15,13 @@ namespace CarMechanicSimulator3D.Simulation
         [SerializeField] private float fuelCapacity = 55f;
         [SerializeField] private float fuelConsumptionAtLoad = 0.006f;
         [SerializeField] private float overheatLimit = 125f;
+        [SerializeField] private float enginePowerMultiplier = 1f;
+        [SerializeField] private float fuelConsumptionMultiplier = 1f;
+        private int enginePreset;
+        private int gearboxPreset;
+
+        public string EnginePresetName => enginePreset == 1 ? "SPORT" : enginePreset == 2 ? "ECONOMY" : "STANDARD";
+        public string GearboxPresetName => gearboxPreset == 1 ? "SPORT" : gearboxPreset == 2 ? "SHORT RATIO" : "STREET";
 
         [Header("Transmission")]
         [SerializeField] private float[] gearRatios = { -3.2f, 0f, 3.4f, 2.1f, 1.4f, 1f, 0.8f, 0.65f };
@@ -63,7 +70,7 @@ namespace CarMechanicSimulator3D.Simulation
                     ? Mathf.Lerp(1f, 0.45f, Mathf.InverseLerp(redlineRpm * 0.94f, redlineRpm, EngineRpm))
                     : 1f;
 
-                return selected / firstGear * engineHealth * clutchHealth * gearboxHealth *
+                return selected / firstGear * enginePowerMultiplier * engineHealth * clutchHealth * gearboxHealth *
                     enginePartHealth * gearboxPartHealth * clutchPartHealth *
                     (1f - clutchPedal) * revLimiter;
             }
@@ -92,6 +99,10 @@ namespace CarMechanicSimulator3D.Simulation
             automaticTransmission = PlayerPrefs.GetInt(SavePrefix + "Automatic", 0) == 1;
             FuelLiters = Mathf.Clamp(PlayerPrefs.GetFloat(SavePrefix + "FuelLiters", 42f), 0f, fuelCapacity);
             engineRunning = PlayerPrefs.GetInt(SavePrefix + "EngineRunning", 1) == 1 && FuelLiters > 0.02f;
+            enginePreset = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "EnginePreset", 0), 0, 2);
+            gearboxPreset = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "GearboxPreset", 0), 0, 2);
+            ApplyEnginePresetInternal(enginePreset);
+            ApplyGearboxPresetInternal(gearboxPreset);
             EngineRpm = engineRunning ? idleRpm : 0f;
         }
 
@@ -104,6 +115,8 @@ namespace CarMechanicSimulator3D.Simulation
             PlayerPrefs.SetInt(SavePrefix + "Automatic", automaticTransmission ? 1 : 0);
             PlayerPrefs.SetFloat(SavePrefix + "FuelLiters", FuelLiters);
             PlayerPrefs.SetInt(SavePrefix + "EngineRunning", engineRunning ? 1 : 0);
+            PlayerPrefs.SetInt(SavePrefix + "EnginePreset", enginePreset);
+            PlayerPrefs.SetInt(SavePrefix + "GearboxPreset", gearboxPreset);
             PlayerPrefs.Save();
         }
 
@@ -143,6 +156,41 @@ namespace CarMechanicSimulator3D.Simulation
         {
             automaticTransmission = enabled;
             SaveState();
+        }
+
+        public void SetEnginePreset(int preset)
+        {
+            enginePreset = Mathf.Clamp(preset, 0, 2);
+            ApplyEnginePresetInternal(enginePreset);
+            SaveState();
+        }
+
+        public void SetGearboxPreset(int preset)
+        {
+            gearboxPreset = Mathf.Clamp(preset, 0, 2);
+            ApplyGearboxPresetInternal(gearboxPreset);
+            gearIndex = Mathf.Clamp(gearIndex, 0, gearRatios.Length - 1);
+            SaveState();
+        }
+
+        private void ApplyEnginePresetInternal(int preset)
+        {
+            switch (preset)
+            {
+                case 1: redlineRpm = 7600f; enginePowerMultiplier = 1.18f; fuelConsumptionMultiplier = 1.2f; break;
+                case 2: redlineRpm = 5400f; enginePowerMultiplier = 0.94f; fuelConsumptionMultiplier = 0.72f; break;
+                default: redlineRpm = 6500f; enginePowerMultiplier = 1f; fuelConsumptionMultiplier = 1f; break;
+            }
+        }
+
+        private void ApplyGearboxPresetInternal(int preset)
+        {
+            switch (preset)
+            {
+                case 1: gearRatios = new float[] { -3.1f, 0f, 3.0f, 2.15f, 1.55f, 1.2f, 0.95f, 0.78f }; finalDrive = 4.1f; break;
+                case 2: gearRatios = new float[] { -3.6f, 0f, 3.8f, 2.55f, 1.8f, 1.3f, 1f, 0.8f }; finalDrive = 4.35f; break;
+                default: gearRatios = new float[] { -3.2f, 0f, 3.4f, 2.1f, 1.4f, 1f, 0.8f, 0.65f }; finalDrive = 3.9f; break;
+            }
         }
 
         public void SetClutch(float value) => clutchPedal = Mathf.Clamp01(value);
@@ -248,7 +296,8 @@ namespace CarMechanicSimulator3D.Simulation
                 targetRpm, Time.deltaTime * 4f), idleRpm, redlineRpm);
 
             float rpmLoad = Mathf.InverseLerp(idleRpm, redlineRpm, EngineRpm);
-            float fuelUse = (0.0002f + throttle * fuelConsumptionAtLoad * (0.35f + rpmLoad)) * Time.deltaTime;
+            float fuelUse = (0.0002f + throttle * fuelConsumptionAtLoad * fuelConsumptionMultiplier *
+                (0.35f + rpmLoad)) * Time.deltaTime;
             FuelLiters = Mathf.Max(0f, FuelLiters - fuelUse);
 
             float targetTemperature = 70f + rpmLoad * 35f + (1f - coolingPartHealth) * 45f;
@@ -302,7 +351,8 @@ namespace CarMechanicSimulator3D.Simulation
                    $"Аккумулятор: {electricalPartHealth * 100f:0}%\n" +
                    $"Сцепление: износ {ClutchWear:0.0}%\n" +
                    $"КПП: износ {GearboxWear:0.0}%\n" +
-                   $"Топливо: {FuelLiters:0.0} / {fuelCapacity:0.0} л";
+                   $"Топливо: {FuelLiters:0.0} / {fuelCapacity:0.0} л\n" +
+                   $"Двигатель: {EnginePresetName} | КПП: {GearboxPresetName}";
         }
     }
 }
