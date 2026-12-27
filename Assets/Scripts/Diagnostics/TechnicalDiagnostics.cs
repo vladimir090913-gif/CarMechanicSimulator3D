@@ -29,6 +29,10 @@ namespace CarMechanicSimulator3D.Diagnostics
             }
 
             report.AppendLine(drivetrain.GetDrivetrainStatus());
+            if (!drivetrain.EngineRunning)
+                report.AppendLine("ДВИГАТЕЛЬ ВЫКЛЮЧЕН: проверьте топливо и запустите двигатель.");
+            if (drivetrain.FuelPercent <= 10f)
+                report.AppendLine("НИЗКИЙ УРОВЕНЬ ТОПЛИВА: требуется заправка.");
             if (drivetrain.EngineTemperature >= 110f)
                 report.AppendLine("КРИТИЧЕСКАЯ ТЕМПЕРАТУРА: остановите двигатель и проверьте систему охлаждения.");
             else if (drivetrain.EngineTemperature >= 100f)
