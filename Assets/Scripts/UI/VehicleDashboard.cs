@@ -46,10 +46,7 @@ namespace CarMechanicSimulator3D.UI
                         drivetrain.EngineTemperature >= 100f ? new Color(1f, 0.65f, 0.1f) : Color.white;
                 }
                 if (gearText != null)
-                {
-                    int gear = drivetrain.CurrentGear;
-                    gearText.text = gear < 0 ? "R" : gear == 0 ? "N" : gear.ToString();
-                }
+                    gearText.text = drivetrain.GearLabel;
             }
         }
     }
