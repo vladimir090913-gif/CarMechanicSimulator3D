@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using System.Collections.Generic;
+using CarMechanicSimulator3D.Mechanics;
 using CarMechanicSimulator3D.Vehicle;
 using CarMechanicSimulator3D.Simulation;
 using CarMechanicSimulator3D.UI;
@@ -66,17 +68,18 @@ namespace CarMechanicSimulator3D.Bootstrap
             body.drag = 0.025f;
             body.angularDrag = 0.6f;
             body.centerOfMass = new Vector3(0f, -0.35f, 0f);
+            List<Renderer> bodyRenderers = new List<Renderer>();
 
-            CreateBodyPart(root.transform, "Lower Body", new Vector3(0f, 0.15f, 0f),
-                new Vector3(1.8f, 0.5f, 3.8f), new Color(0.08f, 0.32f, 0.78f));
-            CreateBodyPart(root.transform, "Cabin", new Vector3(0f, 0.62f, -0.25f),
-                new Vector3(1.48f, 0.72f, 1.85f), new Color(0.12f, 0.38f, 0.82f));
-            CreateBodyPart(root.transform, "Front Bumper", new Vector3(0f, -0.02f, 1.95f),
-                new Vector3(1.82f, 0.22f, 0.18f), new Color(0.12f, 0.12f, 0.14f));
-            CreateBodyPart(root.transform, "Rear Bumper", new Vector3(0f, -0.02f, -1.95f),
-                new Vector3(1.82f, 0.22f, 0.18f), new Color(0.12f, 0.12f, 0.14f));
-            CreateBodyPart(root.transform, "Hood", new Vector3(0f, 0.48f, 1.05f),
-                new Vector3(1.55f, 0.12f, 1.05f), new Color(0.07f, 0.29f, 0.72f));
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Lower Body", new Vector3(0f, 0.15f, 0f),
+                new Vector3(1.8f, 0.5f, 3.8f), new Color(0.08f, 0.32f, 0.78f)).GetComponent<Renderer>();
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Cabin", new Vector3(0f, 0.62f, -0.25f),
+                new Vector3(1.48f, 0.72f, 1.85f), new Color(0.12f, 0.38f, 0.82f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Front Bumper", new Vector3(0f, -0.02f, 1.95f),
+                new Vector3(1.82f, 0.22f, 0.18f), new Color(0.12f, 0.12f, 0.14f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Rear Bumper", new Vector3(0f, -0.02f, -1.95f),
+                new Vector3(1.82f, 0.22f, 0.18f), new Color(0.12f, 0.12f, 0.14f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Hood", new Vector3(0f, 0.48f, 1.05f),
+                new Vector3(1.55f, 0.12f, 1.05f), new Color(0.07f, 0.29f, 0.72f)).GetComponent<Renderer>());
 
             WheelCollider fl = CreateWheel(root.transform, "Front Left Wheel", -0.94f, 1.25f);
             WheelCollider fr = CreateWheel(root.transform, "Front Right Wheel", 0.94f, 1.25f);
@@ -95,6 +98,10 @@ namespace CarMechanicSimulator3D.Bootstrap
 
             DrivetrainSimulator drivetrain = root.AddComponent<DrivetrainSimulator>();
             drivetrain.Configure(controller);
+            EngineAssemblyBuilder engineBuilder = root.AddComponent<EngineAssemblyBuilder>();
+            engineBuilder.Build(root.transform, drivetrain);
+            TechnicalViewController technicalView = root.AddComponent<TechnicalViewController>();
+            technicalView.Configure(bodyRenderers.ToArray(), engineBuilder.EngineParts);
             VehiclePartCondition[] parts = new VehiclePartCondition[5];
             parts[0] = CreatePart(root.transform, "Engine Condition", VehiclePartCondition.PartType.Engine);
             parts[1] = CreatePart(root.transform, "Gearbox Condition", VehiclePartCondition.PartType.Gearbox);
@@ -182,6 +189,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             VehicleDashboard dashboard = canvasObject.AddComponent<VehicleDashboard>();
             CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics diagnostics = carObject.GetComponent<CarMechanicSimulator3D.Diagnostics.TechnicalDiagnostics>();
             VehicleWearManager wearManager = carObject.GetComponent<VehicleWearManager>();
+            TechnicalViewController technicalView = carObject.GetComponent<TechnicalViewController>();
 
             Text speed = CreateText(canvasObject.transform, "Speed", "0 км/ч",
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -65f), new Vector2(300f, 70f), 42);
@@ -211,6 +219,9 @@ namespace CarMechanicSimulator3D.Bootstrap
             CreateActionButton(canvasObject.transform, "DIAGNOSTICS", new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 115f), new Vector2(240f, 70f),
                 panel.ShowReport);
+            CreateActionButton(canvasObject.transform, "TECH VIEW", new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f), new Vector2(0f, 205f), new Vector2(240f, 70f),
+                technicalView.ToggleView);
         }
 
         private void CreateActionButton(Transform parent, string caption, Vector2 anchorMin, Vector2 anchorMax,
@@ -283,7 +294,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             return text;
         }
 
-        private void CreateBodyPart(Transform parent, string partName, Vector3 localPosition,
+        private GameObject CreateBodyPart(Transform parent, string partName, Vector3 localPosition,
             Vector3 scale, Color color)
         {
             GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -292,6 +303,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             part.transform.localPosition = localPosition;
             part.transform.localScale = scale;
             part.GetComponent<Renderer>().material = MakeMaterial(color);
+            return part;
         }
 
         private Material MakeMaterial(Color color)
