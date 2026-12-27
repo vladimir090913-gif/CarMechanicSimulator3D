@@ -33,7 +33,7 @@ namespace CarMechanicSimulator3D.UI
         {
             if (part != null) selected = part;
             Open();
-            Refresh();
+            if (workshop != null && workshop.IsInWorkshop) Refresh();
         }
 
         public void Open()
