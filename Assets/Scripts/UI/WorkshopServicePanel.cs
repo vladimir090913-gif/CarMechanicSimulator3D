@@ -133,6 +133,16 @@ namespace CarMechanicSimulator3D.UI
             return false;
         }
 
+        public int Credits => credits;
+
+        public void AddCredits(int amount)
+        {
+            if (amount <= 0) return;
+            credits += amount;
+            SaveCredits();
+            Refresh();
+        }
+
         private void SaveCredits()
         {
             PlayerPrefs.SetInt(CreditsKey, credits);
