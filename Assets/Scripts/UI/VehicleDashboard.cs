@@ -32,7 +32,12 @@ namespace CarMechanicSimulator3D.UI
             if (drivetrain != null)
             {
                 if (rpmText != null) rpmText.text = Mathf.RoundToInt(drivetrain.EngineRpm) + " об/мин";
-                if (temperatureText != null) temperatureText.text = Mathf.RoundToInt(drivetrain.EngineTemperature) + " °C";
+                if (temperatureText != null)
+                {
+                    temperatureText.text = Mathf.RoundToInt(drivetrain.EngineTemperature) + " °C";
+                    temperatureText.color = drivetrain.EngineTemperature >= 110f ? Color.red :
+                        drivetrain.EngineTemperature >= 100f ? new Color(1f, 0.65f, 0.1f) : Color.white;
+                }
                 if (gearText != null)
                 {
                     int gear = drivetrain.CurrentGear;
