@@ -259,11 +259,11 @@ namespace CarMechanicSimulator3D.Bootstrap
 
             DiagnosticsPanel panel = canvasObject.AddComponent<DiagnosticsPanel>();
             panel.Configure(diagnostics, wearManager);
-            CreateActionButton(canvasObject.transform, "DIAGNOSTICS", new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f), new Vector2(0f, 115f), new Vector2(240f, 70f),
+            CreateActionButton(canvasObject.transform, "DIAGNOSTICS", new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -245f), new Vector2(240f, 62f),
                 panel.ShowReport);
-            CreateActionButton(canvasObject.transform, "TECH VIEW", new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f), new Vector2(0f, 205f), new Vector2(240f, 70f),
+            CreateActionButton(canvasObject.transform, "TECH VIEW", new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -315f), new Vector2(240f, 62f),
                 technicalView.ToggleView);
 
             SimulationTimeController timeController = canvasObject.AddComponent<SimulationTimeController>();
