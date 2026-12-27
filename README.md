@@ -6,6 +6,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 
 ### Driving
 - Four-wheel vehicle physics based on Rigidbody and WheelCollider.
+- Detailed procedural exterior trim, workshop service bay, tool storage, overhead lights, safety markings and test-track lane markings.
 - Touch controls for throttle, brake, steering, handbrake and clutch.
 - Manual transmission with reverse, neutral and six forward ratios.
 - Automatic transmission with basic upshift/downshift logic.
