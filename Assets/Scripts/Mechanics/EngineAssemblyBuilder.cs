@@ -10,13 +10,16 @@ namespace CarMechanicSimulator3D.Mechanics
         private Transform crankshaft;
         private Transform pulley;
         private readonly List<GameObject> parts = new List<GameObject>();
+        private readonly List<VehiclePartCondition> partConditions = new List<VehiclePartCondition>();
 
         public GameObject[] EngineParts => parts.ToArray();
+        public VehiclePartCondition[] PartConditions => partConditions.ToArray();
 
         public void Build(Transform parent, DrivetrainSimulator simulator)
         {
             drivetrain = simulator;
             parts.Clear();
+            partConditions.Clear();
 
             AddPart(PrimitiveType.Cube, "Engine Block", new Vector3(0f, 0.45f, 0.78f),
                 new Vector3(0.9f, 0.48f, 0.95f), new Color(0.16f, 0.18f, 0.2f));
@@ -71,6 +74,14 @@ namespace CarMechanicSimulator3D.Mechanics
             if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
             renderer.material = new Material(shader) { color = color };
             parts.Add(part);
+            VehiclePartCondition condition = part.AddComponent<VehiclePartCondition>();
+            VehiclePartCondition.PartType type = VehiclePartCondition.PartType.Engine;
+            if (partName.Contains("Gearbox")) type = VehiclePartCondition.PartType.Gearbox;
+            else if (partName.Contains("Radiator")) type = VehiclePartCondition.PartType.Cooling;
+            else if (partName.Contains("Battery")) type = VehiclePartCondition.PartType.FuelSystem;
+            else if (partName.Contains("Exhaust")) type = VehiclePartCondition.PartType.Exhaust;
+            condition.Configure(type);
+            partConditions.Add(condition);
             return part;
         }
 
