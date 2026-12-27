@@ -223,6 +223,20 @@ namespace CarMechanicSimulator3D.Bootstrap
             CreateActionButton(canvasObject.transform, "TECH VIEW", new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 205f), new Vector2(240f, 70f),
                 technicalView.ToggleView);
+
+            SimulationTimeController timeController = canvasObject.AddComponent<SimulationTimeController>();
+            CreateActionButton(canvasObject.transform, "PAUSE", new Vector2(1f, 1f),
+                new Vector2(1f, 1f), new Vector2(-520f, -70f), new Vector2(130f, 58f), timeController.Pause);
+            CreateActionButton(canvasObject.transform, "1x", new Vector2(1f, 1f),
+                new Vector2(1f, 1f), new Vector2(-375f, -70f), new Vector2(100f, 58f), timeController.Resume);
+            CreateActionButton(canvasObject.transform, "0.5x", new Vector2(1f, 1f),
+                new Vector2(1f, 1f), new Vector2(-255f, -70f), new Vector2(110f, 58f), timeController.SlowMotion);
+            CreateActionButton(canvasObject.transform, "2x", new Vector2(1f, 1f),
+                new Vector2(1f, 1f), new Vector2(-125f, -70f), new Vector2(100f, 58f), timeController.FastForward);
+
+            CreateActionButton(canvasObject.transform, "AUTO MODE", new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(150f, -70f), new Vector2(220f, 58f),
+                drivetrain.ToggleAutomatic);
         }
 
         private void CreateActionButton(Transform parent, string caption, Vector2 anchorMin, Vector2 anchorMax,
