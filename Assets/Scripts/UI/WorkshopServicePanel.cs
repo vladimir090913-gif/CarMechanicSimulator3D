@@ -139,7 +139,7 @@ namespace CarMechanicSimulator3D.UI
             int cost = 250 + Mathf.CeilToInt((100f - selected.Condition) * 8f);
             if (credits < cost) { selectedText.text = "Недостаточно средств. Нужно " + cost + " CR."; return; }
             credits -= cost;
-            selected.Repair(100f);
+            selected.Replace();
             SaveCredits();
             Refresh();
         }
