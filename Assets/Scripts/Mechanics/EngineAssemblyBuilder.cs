@@ -12,6 +12,7 @@ namespace CarMechanicSimulator3D.Mechanics
         private readonly List<GameObject> parts = new List<GameObject>();
         private readonly List<VehiclePartCondition> partConditions = new List<VehiclePartCondition>();
         private readonly List<Transform> pistons = new List<Transform>();
+        private Transform driveshaft;
 
         public GameObject[] EngineParts => parts.ToArray();
         public VehiclePartCondition[] PartConditions => partConditions.ToArray();
@@ -61,6 +62,29 @@ namespace CarMechanicSimulator3D.Mechanics
             AddPart(PrimitiveType.Cylinder, "Exhaust Manifold", new Vector3(0.52f, 0.35f, 0.78f),
                 new Vector3(0.09f, 0.45f, 0.09f), new Color(0.42f, 0.24f, 0.12f));
 
+            GameObject clutch = AddPart(PrimitiveType.Cylinder, "Clutch Assembly", new Vector3(0f, 0.25f, 0.13f),
+                new Vector3(0.08f, 0.27f, 0.27f), new Color(0.18f, 0.2f, 0.22f));
+            clutch.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+
+            GameObject shaft = AddPart(PrimitiveType.Cylinder, "Driveshaft", new Vector3(0f, 0.15f, -0.75f),
+                new Vector3(0.07f, 0.62f, 0.07f), new Color(0.45f, 0.47f, 0.49f));
+            shaft.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            driveshaft = shaft.transform;
+
+            AddPart(PrimitiveType.Sphere, "Differential", new Vector3(0f, 0.12f, -1.32f),
+                new Vector3(0.48f, 0.32f, 0.48f), new Color(0.34f, 0.36f, 0.38f));
+            AddPart(PrimitiveType.Cube, "Oil Pan", new Vector3(0f, 0.12f, 0.78f),
+                new Vector3(0.78f, 0.16f, 0.78f), new Color(0.12f, 0.14f, 0.16f));
+            AddPart(PrimitiveType.Cylinder, "Oil Filter", new Vector3(-0.55f, 0.32f, 0.82f),
+                new Vector3(0.1f, 0.18f, 0.1f), new Color(0.78f, 0.12f, 0.08f));
+            AddPart(PrimitiveType.Cube, "Fuel Rail", new Vector3(0.43f, 0.92f, 0.8f),
+                new Vector3(0.12f, 0.08f, 0.72f), new Color(0.56f, 0.58f, 0.6f));
+            AddPart(PrimitiveType.Cube, "Fuel Tank", new Vector3(0f, 0.1f, -1.45f),
+                new Vector3(0.72f, 0.22f, 0.55f), new Color(0.18f, 0.2f, 0.22f));
+            AddPart(PrimitiveType.Cylinder, "Exhaust Pipe", new Vector3(0.55f, 0.12f, -0.8f),
+                new Vector3(0.07f, 0.55f, 0.07f), new Color(0.35f, 0.36f, 0.38f)).transform.localRotation =
+                Quaternion.Euler(90f, 0f, 0f);
+
             foreach (GameObject part in parts) part.SetActive(false);
         }
 
@@ -79,7 +103,10 @@ namespace CarMechanicSimulator3D.Mechanics
             parts.Add(part);
             VehiclePartCondition condition = part.AddComponent<VehiclePartCondition>();
             VehiclePartCondition.PartType type = VehiclePartCondition.PartType.Engine;
-            if (partName.Contains("Gearbox")) type = VehiclePartCondition.PartType.Gearbox;
+            if (partName.Contains("Gearbox") || partName.Contains("Driveshaft") || partName.Contains("Differential")) type = VehiclePartCondition.PartType.Gearbox;
+            else if (partName.Contains("Clutch")) type = VehiclePartCondition.PartType.Clutch;
+            else if (partName.Contains("Oil")) type = VehiclePartCondition.PartType.Lubrication;
+            else if (partName.Contains("Fuel")) type = VehiclePartCondition.PartType.FuelSystem;
             else if (partName.Contains("Radiator")) type = VehiclePartCondition.PartType.Cooling;
             else if (partName.Contains("Battery")) type = VehiclePartCondition.PartType.FuelSystem;
             else if (partName.Contains("Exhaust")) type = VehiclePartCondition.PartType.Exhaust;
@@ -94,6 +121,7 @@ namespace CarMechanicSimulator3D.Mechanics
             float degrees = rpm * 6f * Time.deltaTime;
             if (crankshaft != null) crankshaft.Rotate(Vector3.right, degrees, Space.Self);
             if (pulley != null) pulley.Rotate(Vector3.right, degrees, Space.Self);
+            if (driveshaft != null) driveshaft.Rotate(Vector3.up, degrees * 0.25f, Space.Self);
             for (int i = 0; i < pistons.Count; i++)
             {
                 float phase = Time.time * rpm * 0.105f + i * Mathf.PI;
