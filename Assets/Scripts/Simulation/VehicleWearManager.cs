@@ -16,6 +16,7 @@ namespace CarMechanicSimulator3D.Simulation
         [SerializeField] private float brakeStressWhileBraking = 1f;
 
         public VehiclePartCondition[] Parts => parts;
+        private float saveTimer;
 
         public void Configure(CarController vehicle, DrivetrainSimulator simulator, VehiclePartCondition[] vehicleParts)
         {
@@ -27,6 +28,13 @@ namespace CarMechanicSimulator3D.Simulation
         private void Update()
         {
             if (parts == null || parts.Length == 0) return;
+
+            saveTimer += Time.unscaledDeltaTime;
+            if (saveTimer >= 8f)
+            {
+                SaveAllParts();
+                saveTimer = 0f;
+            }
 
             float rpmFactor = drivetrain == null ? 0f : Mathf.InverseLerp(2500f, 6000f, drivetrain.EngineRpm);
             float speedFactor = car == null ? 0f : Mathf.InverseLerp(40f, 160f, car.SpeedKmh);
@@ -68,11 +76,27 @@ namespace CarMechanicSimulator3D.Simulation
             }
         }
 
+        public void SaveAllParts()
+        {
+            if (parts == null) return;
+            foreach (VehiclePartCondition part in parts)
+                if (part != null) part.SaveState();
+            PlayerPrefs.Save();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveAllParts();
+        }
+
+        private void OnApplicationQuit() => SaveAllParts();
+
         public void RepairAll()
         {
             if (parts == null) return;
             foreach (VehiclePartCondition part in parts)
                 if (part != null) part.Repair();
+            SaveAllParts();
         }
     }
 }
