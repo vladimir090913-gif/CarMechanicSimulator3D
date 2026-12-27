@@ -63,6 +63,7 @@ namespace CarMechanicSimulator3D.Simulation
         private float gearboxPartHealth = 1f;
         private float clutchPartHealth = 1f;
         private float coolingPartHealth = 1f;
+        private float electricalPartHealth = 1f;
         private float saveTimer;
         private const string SavePrefix = "CMS3D_Drivetrain_";
 
@@ -119,6 +120,7 @@ namespace CarMechanicSimulator3D.Simulation
         public void SetEngineRunning(bool running)
         {
             if (running && FuelLiters <= 0.02f) return;
+            if (running && electricalPartHealth <= 0.1f) return;
             engineRunning = running;
             if (!engineRunning) throttle = 0f;
             SaveState();
@@ -130,12 +132,13 @@ namespace CarMechanicSimulator3D.Simulation
             SaveState();
         }
 
-        public void SetMechanicalHealth(float engineCondition, float gearboxCondition, float coolingCondition, float clutchCondition)
+        public void SetMechanicalHealth(float engineCondition, float gearboxCondition, float coolingCondition, float clutchCondition, float electricalCondition)
         {
             enginePartHealth = Mathf.Clamp01(engineCondition);
             gearboxPartHealth = Mathf.Clamp01(gearboxCondition);
             coolingPartHealth = Mathf.Clamp01(coolingCondition);
             clutchPartHealth = Mathf.Clamp01(clutchCondition);
+            electricalPartHealth = Mathf.Clamp01(electricalCondition);
         }
 
         private void ChangeGear(int direction, bool automaticShift = false)
@@ -213,6 +216,7 @@ namespace CarMechanicSimulator3D.Simulation
         public string GetDrivetrainStatus()
         {
             return $"Двигатель: {(engineRunning ? "работает" : "выключен")}, {EngineRpm:0} об/мин, температура {EngineTemperature:0}°C, ресурс {100f - EngineWear:0.0}%\n" +
+                   $"Аккумулятор: {electricalPartHealth * 100f:0}%\n" +
                    $"Сцепление: износ {ClutchWear:0.0}%\n" +
                    $"КПП: износ {GearboxWear:0.0}%\n" +
                    $"Топливо: {FuelLiters:0.0} / {fuelCapacity:0.0} л";
