@@ -84,7 +84,7 @@ namespace CarMechanicSimulator3D.UI
             details.alignment = TextAnchor.MiddleCenter;
             acceptButton = MakeButton("ВЗЯТЬ ЗАКАЗ", new Vector2(-175f, -155f), AcceptContract);
             claimButton = MakeButton("СДАТЬ ЗАКАЗ", new Vector2(175f, -155f), ClaimContract);
-            MakeButton("ЗАКРЫТЬ", new Vector2(0f, -215f), () => window.SetActive(false));
+            MakeButton("ЗАКРЫТЬ", new Vector2(0f, -205f), () => window.SetActive(false));
             window.SetActive(false);
         }
 
@@ -188,7 +188,7 @@ namespace CarMechanicSimulator3D.UI
             GameObject go = new GameObject(caption, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(window.transform, false);
             RectTransform rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.25f);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = position;
             rect.sizeDelta = new Vector2(260f, 62f);
