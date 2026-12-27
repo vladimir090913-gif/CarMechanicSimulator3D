@@ -181,6 +181,24 @@ namespace CarMechanicSimulator3D.Bootstrap
             visual.transform.localScale = new Vector3(0.22f, 0.36f, 0.36f);
             Destroy(visual.GetComponent<Collider>());
             visual.GetComponent<Renderer>().material = MakeMaterial(new Color(0.055f, 0.055f, 0.06f));
+
+            GameObject rim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            rim.name = "Alloy Rim";
+            rim.transform.SetParent(visual.transform, false);
+            rim.transform.localPosition = Vector3.zero;
+            rim.transform.localRotation = Quaternion.identity;
+            rim.transform.localScale = new Vector3(0.92f, 0.72f, 0.72f);
+            Destroy(rim.GetComponent<Collider>());
+            rim.GetComponent<Renderer>().material = MakeMaterial(new Color(0.48f, 0.52f, 0.56f));
+
+            GameObject hub = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            hub.name = "Wheel Hub";
+            hub.transform.SetParent(visual.transform, false);
+            hub.transform.localPosition = new Vector3(0f, 0f, 0f);
+            hub.transform.localRotation = Quaternion.identity;
+            hub.transform.localScale = new Vector3(1.02f, 0.22f, 0.22f);
+            Destroy(hub.GetComponent<Collider>());
+            hub.GetComponent<Renderer>().material = MakeMaterial(new Color(0.18f, 0.2f, 0.22f));
             return wheel;
         }
 
