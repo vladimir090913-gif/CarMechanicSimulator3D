@@ -59,7 +59,7 @@ namespace CarMechanicSimulator3D.Vehicle
             frontLeft.brakeTorque = braking;
             frontRight.brakeTorque = braking;
             rearLeft.brakeTorque = braking + (handbrake ? handbrakeTorque * brakeHealth : 0f);
-            rearRight.brakeTorque = braking + (handbrake ? handbrakeTorque : 0f);
+            rearRight.brakeTorque = braking + (handbrake ? handbrakeTorque * brakeHealth : 0f);
 
             UpdateWheelVisual(frontLeft, frontLeftVisual);
             UpdateWheelVisual(frontRight, frontRightVisual);
