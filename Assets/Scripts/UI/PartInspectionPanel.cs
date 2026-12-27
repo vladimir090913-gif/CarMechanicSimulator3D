@@ -46,6 +46,7 @@ namespace CarMechanicSimulator3D.UI
             infoText = CreateText(panel.transform, "Part Info", new Vector2(0.04f, 0.38f),
                 new Vector2(0.96f, 0.94f), 25);
             infoText.alignment = TextAnchor.MiddleCenter;
+            infoText.fontSize = 19;
             CreateButton(panel.transform, "ПОЧИНИТЬ", new Vector2(-145f, 42f), RepairSelected);
             CreateButton(panel.transform, "ЗАКРЫТЬ", new Vector2(145f, 42f), Hide);
             panel.SetActive(false);
