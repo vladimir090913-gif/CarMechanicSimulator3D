@@ -57,6 +57,19 @@ namespace CarMechanicSimulator3D.Simulation
                     case VehiclePartCondition.PartType.Gearbox:
                         part.ApplyStress(rpmFactor * 0.35f);
                         break;
+                    case VehiclePartCondition.PartType.Clutch:
+                        part.ApplyStress((drivetrain == null ? 0f : drivetrain.ClutchPedal) * 0.5f +
+                            (car == null ? 0f : car.ThrottleInput) * 0.025f);
+                        break;
+                    case VehiclePartCondition.PartType.Lubrication:
+                        part.ApplyStress(rpmFactor * 0.22f);
+                        break;
+                    case VehiclePartCondition.PartType.FuelSystem:
+                        part.ApplyStress(rpmFactor * 0.06f);
+                        break;
+                    case VehiclePartCondition.PartType.Exhaust:
+                        part.ApplyStress(rpmFactor * 0.04f);
+                        break;
                     case VehiclePartCondition.PartType.Brakes:
                         part.ApplyStress((car == null ? 0f : car.BrakeInput) * brakeStressWhileBraking);
                         break;
@@ -66,7 +79,10 @@ namespace CarMechanicSimulator3D.Simulation
             float engineHealth = 1f;
             float gearboxHealth = 1f;
             float coolingHealth = 1f;
+            float clutchHealth = 1f;
             float suspensionHealth = 1f;
+            float lubricationHealth = 1f;
+            float fuelHealth = 1f;
             if (parts != null)
             {
                 foreach (VehiclePartCondition part in parts)
@@ -78,12 +94,15 @@ namespace CarMechanicSimulator3D.Simulation
                         case VehiclePartCondition.PartType.Engine: engineHealth = Mathf.Min(engineHealth, health); break;
                         case VehiclePartCondition.PartType.Gearbox: gearboxHealth = Mathf.Min(gearboxHealth, health); break;
                         case VehiclePartCondition.PartType.Cooling: coolingHealth = Mathf.Min(coolingHealth, health); break;
+                        case VehiclePartCondition.PartType.Clutch: clutchHealth = Mathf.Min(clutchHealth, health); break;
+                        case VehiclePartCondition.PartType.Lubrication: lubricationHealth = Mathf.Min(lubricationHealth, health); break;
+                        case VehiclePartCondition.PartType.FuelSystem: fuelHealth = Mathf.Min(fuelHealth, health); break;
                         case VehiclePartCondition.PartType.Suspension: suspensionHealth = Mathf.Min(suspensionHealth, health); break;
                     }
                 }
             }
             if (drivetrain != null)
-                drivetrain.SetMechanicalHealth(engineHealth, gearboxHealth, coolingHealth);
+                drivetrain.SetMechanicalHealth(Mathf.Min(engineHealth, Mathf.Min(lubricationHealth, fuelHealth)), gearboxHealth, coolingHealth, clutchHealth);
             if (car != null)
             {
                 car.SetSuspensionHealth(suspensionHealth);
