@@ -18,6 +18,13 @@ namespace CarMechanicSimulator3D.UI
 
         private bool held;
 
+        public void Configure(ControlAction newAction, CarController carController, DrivetrainSimulator simulator)
+        {
+            action = newAction;
+            car = carController;
+            drivetrain = simulator;
+        }
+
         public void OnPointerDown(PointerEventData eventData)
         {
             held = true;
