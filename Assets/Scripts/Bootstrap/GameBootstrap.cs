@@ -1,0 +1,267 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using CarMechanicSimulator3D.Vehicle;
+using CarMechanicSimulator3D.Simulation;
+using CarMechanicSimulator3D.UI;
+
+namespace CarMechanicSimulator3D.Bootstrap
+{
+    public class GameBootstrap : MonoBehaviour
+    {
+        [SerializeField] private bool buildOnStart = true;
+        [SerializeField] private bool createDemoEnvironment = true;
+
+        private void Start()
+        {
+            if (!buildOnStart) return;
+            BuildDemo();
+        }
+
+        [ContextMenu("Build Demo Scene")]
+        public void BuildDemo()
+        {
+            if (createDemoEnvironment) CreateEnvironment();
+            GameObject car = CreateCar();
+            CreateCamera(car.transform);
+            CreateInterface(car);
+        }
+
+        private void CreateEnvironment()
+        {
+            RenderSettings.ambientLight = new Color(0.55f, 0.58f, 0.62f);
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Demo Test Track";
+            ground.transform.position = Vector3.zero;
+            ground.transform.localScale = new Vector3(12f, 1f, 12f);
+            ground.GetComponent<Renderer>().material = MakeMaterial(new Color(0.19f, 0.21f, 0.23f));
+
+            GameObject lightObject = new GameObject("Sun");
+            Light sun = lightObject.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.15f;
+            lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+            GameObject[] markers = new GameObject[4];
+            Vector3[] positions = {
+                new Vector3(-8f, 0.1f, 12f), new Vector3(8f, 0.1f, 12f),
+                new Vector3(-8f, 0.1f, 32f), new Vector3(8f, 0.1f, 32f)
+            };
+            for (int i = 0; i < markers.Length; i++)
+            {
+                markers[i] = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                markers[i].name = "Track Barrier " + (i + 1);
+                markers[i].transform.position = positions[i];
+                markers[i].transform.localScale = new Vector3(0.35f, 0.5f, 18f);
+                markers[i].GetComponent<Renderer>().material = MakeMaterial(new Color(0.85f, 0.35f, 0.08f));
+            }
+        }
+
+        private GameObject CreateCar()
+        {
+            GameObject root = new GameObject("Player Car");
+            root.transform.position = new Vector3(0f, 0.65f, 0f);
+            Rigidbody body = root.AddComponent<Rigidbody>();
+            body.mass = 1250f;
+            body.drag = 0.025f;
+            body.angularDrag = 0.6f;
+            body.centerOfMass = new Vector3(0f, -0.35f, 0f);
+
+            CreateBodyPart(root.transform, "Lower Body", new Vector3(0f, 0.15f, 0f),
+                new Vector3(1.8f, 0.5f, 3.8f), new Color(0.08f, 0.32f, 0.78f));
+            CreateBodyPart(root.transform, "Cabin", new Vector3(0f, 0.62f, -0.25f),
+                new Vector3(1.48f, 0.72f, 1.85f), new Color(0.12f, 0.38f, 0.82f));
+            CreateBodyPart(root.transform, "Front Bumper", new Vector3(0f, -0.02f, 1.95f),
+                new Vector3(1.82f, 0.22f, 0.18f), new Color(0.12f, 0.12f, 0.14f));
+            CreateBodyPart(root.transform, "Rear Bumper", new Vector3(0f, -0.02f, -1.95f),
+                new Vector3(1.82f, 0.22f, 0.18f), new Color(0.12f, 0.12f, 0.14f));
+            CreateBodyPart(root.transform, "Hood", new Vector3(0f, 0.48f, 1.05f),
+                new Vector3(1.55f, 0.12f, 1.05f), new Color(0.07f, 0.29f, 0.72f));
+
+            WheelCollider fl = CreateWheel(root.transform, "Front Left Wheel", -0.94f, 1.25f);
+            WheelCollider fr = CreateWheel(root.transform, "Front Right Wheel", 0.94f, 1.25f);
+            WheelCollider rl = CreateWheel(root.transform, "Rear Left Wheel", -0.94f, -1.25f);
+            WheelCollider rr = CreateWheel(root.transform, "Rear Right Wheel", 0.94f, -1.25f);
+
+            CarController controller = root.AddComponent<CarController>();
+            SetPrivate(controller, "frontLeft", fl);
+            SetPrivate(controller, "frontRight", fr);
+            SetPrivate(controller, "rearLeft", rl);
+            SetPrivate(controller, "rearRight", rr);
+            SetPrivate(controller, "frontLeftVisual", fl.transform.GetChild(0));
+            SetPrivate(controller, "frontRightVisual", fr.transform.GetChild(0));
+            SetPrivate(controller, "rearLeftVisual", rl.transform.GetChild(0));
+            SetPrivate(controller, "rearRightVisual", rr.transform.GetChild(0));
+
+            DrivetrainSimulator drivetrain = root.AddComponent<DrivetrainSimulator>();
+            drivetrain.Configure(controller);
+            root.AddComponent<VehicleWearManager>();
+            return root;
+        }
+
+        private WheelCollider CreateWheel(Transform parent, string wheelName, float x, float z)
+        {
+            GameObject wheelObject = new GameObject(wheelName);
+            wheelObject.transform.SetParent(parent);
+            wheelObject.transform.localPosition = new Vector3(x, -0.2f, z);
+            WheelCollider wheel = wheelObject.AddComponent<WheelCollider>();
+            wheel.radius = 0.36f;
+            wheel.mass = 20f;
+            wheel.suspensionDistance = 0.22f;
+            wheel.wheelDampingRate = 1.2f;
+            JointSpring spring = wheel.suspensionSpring;
+            spring.spring = 35000f;
+            spring.damper = 4500f;
+            spring.targetPosition = 0.5f;
+            wheel.suspensionSpring = spring;
+
+            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            visual.name = "Wheel Visual";
+            visual.transform.SetParent(wheelObject.transform, false);
+            visual.transform.localPosition = Vector3.zero;
+            visual.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            visual.transform.localScale = new Vector3(0.22f, 0.36f, 0.36f);
+            Destroy(visual.GetComponent<Collider>());
+            visual.GetComponent<Renderer>().material = MakeMaterial(new Color(0.055f, 0.055f, 0.06f));
+            return wheel;
+        }
+
+        private void CreateCamera(Transform target)
+        {
+            Camera camera = Camera.main;
+            if (camera == null)
+            {
+                GameObject cameraObject = new GameObject("Main Camera");
+                cameraObject.tag = "MainCamera";
+                camera = cameraObject.AddComponent<Camera>();
+            }
+            camera.transform.position = target.position + new Vector3(0f, 4f, -7f);
+            FollowCamera follow = camera.GetComponent<FollowCamera>();
+            if (follow == null) follow = camera.gameObject.AddComponent<FollowCamera>();
+            follow.SetTarget(target);
+        }
+
+        private void CreateInterface(GameObject carObject)
+        {
+            if (FindObjectOfType<EventSystem>() == null)
+            {
+                GameObject events = new GameObject("EventSystem");
+                events.AddComponent<EventSystem>();
+                events.AddComponent<StandaloneInputModule>();
+            }
+
+            GameObject canvasObject = new GameObject("Mobile HUD", typeof(RectTransform), typeof(Canvas),
+                typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            CarController car = carObject.GetComponent<CarController>();
+            DrivetrainSimulator drivetrain = carObject.GetComponent<DrivetrainSimulator>();
+            VehicleDashboard dashboard = canvasObject.AddComponent<VehicleDashboard>();
+
+            Text speed = CreateText(canvasObject.transform, "Speed", "0 км/ч",
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -65f), new Vector2(300f, 70f), 42);
+            Text rpm = CreateText(canvasObject.transform, "RPM", "850 об/мин",
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(300f, 48f), 26);
+            Text gear = CreateText(canvasObject.transform, "Gear", "1",
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(160f, 48f), 30);
+            dashboard.Configure(car, drivetrain, speed, rpm, gear);
+
+            CreateControl(canvasObject.transform, "◀", MobileControlButton.ControlAction.SteerLeft,
+                car, drivetrain, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(125f, 115f));
+            CreateControl(canvasObject.transform, "▶", MobileControlButton.ControlAction.SteerRight,
+                car, drivetrain, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(285f, 115f));
+            CreateControl(canvasObject.transform, "BRAKE", MobileControlButton.ControlAction.Brake,
+                car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-285f, 115f));
+            CreateControl(canvasObject.transform, "GAS", MobileControlButton.ControlAction.Throttle,
+                car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-125f, 115f));
+            CreateControl(canvasObject.transform, "HANDBRAKE", MobileControlButton.ControlAction.Handbrake,
+                car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-125f, 250f), new Vector2(210f, 75f));
+            CreateControl(canvasObject.transform, "▲ GEAR", MobileControlButton.ControlAction.ShiftUp,
+                car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-355f, 250f), new Vector2(170f, 75f));
+            CreateControl(canvasObject.transform, "▼ GEAR", MobileControlButton.ControlAction.ShiftDown,
+                car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-545f, 250f), new Vector2(170f, 75f));
+        }
+
+        private void CreateControl(Transform parent, string caption, MobileControlButton.ControlAction action,
+            CarController car, DrivetrainSimulator drivetrain, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 position, Vector2? size = null)
+        {
+            GameObject buttonObject = new GameObject(caption, typeof(RectTransform), typeof(Image), typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+            RectTransform rect = buttonObject.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            Vector2 buttonSize = size ?? new Vector2(135f, 115f);
+            rect.sizeDelta = buttonSize;
+
+            Image image = buttonObject.GetComponent<Image>();
+            image.color = new Color(0.06f, 0.12f, 0.2f, 0.78f);
+            Button button = buttonObject.GetComponent<Button>();
+            button.transition = Selectable.Transition.ColorTint;
+            MobileControlButton control = buttonObject.AddComponent<MobileControlButton>();
+            control.Configure(action, car, drivetrain);
+
+            Text label = CreateText(buttonObject.transform, "Label", caption,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 25);
+            RectTransform labelRect = label.GetComponent<RectTransform>();
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+            label.alignment = TextAnchor.MiddleCenter;
+        }
+
+        private Text CreateText(Transform parent, string objectName, string value,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size, int fontSize)
+        {
+            GameObject textObject = new GameObject(objectName, typeof(RectTransform), typeof(Text));
+            textObject.transform.SetParent(parent, false);
+            RectTransform rect = textObject.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            Text text = textObject.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.text = value;
+            text.fontSize = fontSize;
+            text.color = Color.white;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private void CreateBodyPart(Transform parent, string partName, Vector3 localPosition,
+            Vector3 scale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = partName;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPosition;
+            part.transform.localScale = scale;
+            part.GetComponent<Renderer>().material = MakeMaterial(color);
+        }
+
+        private Material MakeMaterial(Color color)
+        {
+            Shader shader = Shader.Find("Standard");
+            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+            Material material = new Material(shader);
+            material.color = color;
+            return material;
+        }
+
+        private static void SetPrivate<T>(T target, string fieldName, object value)
+        {
+            var field = typeof(T).GetField(fieldName,
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (field != null) field.SetValue(target, value);
+        }
+    }
+}
