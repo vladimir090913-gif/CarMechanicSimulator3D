@@ -139,7 +139,7 @@ namespace CarMechanicSimulator3D.Simulation
             if (saveTimer >= 8f) { SaveState(); saveTimer = 0f; }
 
             float ratio = Mathf.Abs(gearRatios[Mathf.Clamp(gearIndex, 0, gearRatios.Length - 1)] * finalDrive);
-            float speedRpm = vehicleSpeedKmh * ratio * 35f;
+            float speedRpm = vehicleSpeedKmh * ratio * 7.4f;
             float targetRpm = Mathf.Lerp(idleRpm, redlineRpm, throttle);
             if (gearIndex != 1 && ratio > 0.01f && vehicleSpeedKmh > 1f)
                 targetRpm = Mathf.Max(idleRpm, speedRpm);
