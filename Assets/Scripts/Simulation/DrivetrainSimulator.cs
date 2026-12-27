@@ -1,9 +1,13 @@
 using UnityEngine;
+using CarMechanicSimulator3D.Vehicle;
 
 namespace CarMechanicSimulator3D.Simulation
 {
     public class DrivetrainSimulator : MonoBehaviour
     {
+        [Header("Vehicle link")]
+        [SerializeField] private CarController carController;
+
         [Header("Engine")]
         [SerializeField] private float idleRpm = 850f;
         [SerializeField] private float redlineRpm = 6500f;
@@ -55,6 +59,12 @@ namespace CarMechanicSimulator3D.Simulation
 
         private void Update()
         {
+            if (carController != null)
+            {
+                throttle = carController.ThrottleInput;
+                vehicleSpeedKmh = carController.SpeedKmh;
+            }
+
             float ratio = Mathf.Abs(gearRatios[Mathf.Clamp(gearIndex, 0, gearRatios.Length - 1)] * finalDrive);
             float speedRpm = vehicleSpeedKmh * ratio * 35f;
             float targetRpm = Mathf.Lerp(idleRpm, redlineRpm, throttle);
