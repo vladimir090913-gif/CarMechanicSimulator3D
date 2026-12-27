@@ -171,7 +171,8 @@ namespace CarMechanicSimulator3D.Simulation
         {
             return $"Двигатель: {EngineRpm:0} об/мин, температура {EngineTemperature:0}°C, ресурс {100f - EngineWear:0.0}%\n" +
                    $"Сцепление: износ {ClutchWear:0.0}%\n" +
-                   $"КПП: износ {GearboxWear:0.0}%\\n" +\n                   $"Топливо: {FuelLiters:0.0} / {fuelCapacity:0.0} л";
+                   $"КПП: износ {GearboxWear:0.0}%\n" +
+                   $"Топливо: {FuelLiters:0.0} / {fuelCapacity:0.0} л";
         }
     }
 }
