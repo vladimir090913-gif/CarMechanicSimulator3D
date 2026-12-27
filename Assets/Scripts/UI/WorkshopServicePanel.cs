@@ -29,6 +29,13 @@ namespace CarMechanicSimulator3D.UI
 
         public void ConfigureDrivetrain(DrivetrainSimulator simulator) => drivetrain = simulator;
 
+        public void OpenForPart(VehiclePartCondition part)
+        {
+            if (part != null) selected = part;
+            Open();
+            Refresh();
+        }
+
         public void Open()
         {
             if (window == null) Build();
