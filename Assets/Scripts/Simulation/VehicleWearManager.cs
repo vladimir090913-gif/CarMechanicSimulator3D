@@ -70,6 +70,9 @@ namespace CarMechanicSimulator3D.Simulation
                     case VehiclePartCondition.PartType.Exhaust:
                         part.ApplyStress(rpmFactor * 0.04f);
                         break;
+                    case VehiclePartCondition.PartType.Electrical:
+                        part.ApplyStress(drivetrain != null && drivetrain.EngineRunning ? 0.004f : 0.001f);
+                        break;
                     case VehiclePartCondition.PartType.Brakes:
                         part.ApplyStress((car == null ? 0f : car.BrakeInput) * brakeStressWhileBraking);
                         break;
@@ -83,6 +86,7 @@ namespace CarMechanicSimulator3D.Simulation
             float suspensionHealth = 1f;
             float lubricationHealth = 1f;
             float fuelHealth = 1f;
+            float electricalHealth = 1f;
             if (parts != null)
             {
                 foreach (VehiclePartCondition part in parts)
@@ -97,12 +101,13 @@ namespace CarMechanicSimulator3D.Simulation
                         case VehiclePartCondition.PartType.Clutch: clutchHealth = Mathf.Min(clutchHealth, health); break;
                         case VehiclePartCondition.PartType.Lubrication: lubricationHealth = Mathf.Min(lubricationHealth, health); break;
                         case VehiclePartCondition.PartType.FuelSystem: fuelHealth = Mathf.Min(fuelHealth, health); break;
+                        case VehiclePartCondition.PartType.Electrical: electricalHealth = Mathf.Min(electricalHealth, health); break;
                         case VehiclePartCondition.PartType.Suspension: suspensionHealth = Mathf.Min(suspensionHealth, health); break;
                     }
                 }
             }
             if (drivetrain != null)
-                drivetrain.SetMechanicalHealth(Mathf.Min(engineHealth, Mathf.Min(lubricationHealth, fuelHealth)), gearboxHealth, coolingHealth, clutchHealth);
+                drivetrain.SetMechanicalHealth(Mathf.Min(engineHealth, Mathf.Min(lubricationHealth, fuelHealth)), gearboxHealth, coolingHealth, clutchHealth, electricalHealth);
             if (car != null)
             {
                 car.SetSuspensionHealth(suspensionHealth);
