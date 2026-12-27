@@ -253,6 +253,8 @@ namespace CarMechanicSimulator3D.Bootstrap
                 car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-355f, 250f), new Vector2(170f, 75f));
             CreateControl(canvasObject.transform, "▼ GEAR", MobileControlButton.ControlAction.ShiftDown,
                 car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-545f, 250f), new Vector2(170f, 75f));
+            CreateControl(canvasObject.transform, "CLUTCH", MobileControlButton.ControlAction.Clutch,
+                car, drivetrain, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-545f, 115f), new Vector2(170f, 75f));
 
             WorkshopServicePanel servicePanel = canvasObject.AddComponent<WorkshopServicePanel>();
             servicePanel.Configure(vehicleWear == null ? null : vehicleWear.Parts, workshopMode);
