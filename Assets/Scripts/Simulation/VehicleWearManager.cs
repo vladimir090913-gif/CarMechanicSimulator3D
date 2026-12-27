@@ -144,12 +144,5 @@ namespace CarMechanicSimulator3D.Simulation
 
         private void OnApplicationQuit() => SaveAllParts();
 
-        public void RepairAll()
-        {
-            if (parts == null) return;
-            foreach (VehiclePartCondition part in parts)
-                if (part != null) part.Repair();
-            SaveAllParts();
-        }
     }
 }
