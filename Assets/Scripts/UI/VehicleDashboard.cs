@@ -13,6 +13,15 @@ namespace CarMechanicSimulator3D.UI
         [SerializeField] private Text rpmText;
         [SerializeField] private Text gearText;
 
+        public void Configure(CarController vehicle, DrivetrainSimulator simulator, Text speed, Text rpm, Text gear)
+        {
+            car = vehicle;
+            drivetrain = simulator;
+            speedText = speed;
+            rpmText = rpm;
+            gearText = gear;
+        }
+
         private void Update()
         {
             if (car != null && speedText != null)
