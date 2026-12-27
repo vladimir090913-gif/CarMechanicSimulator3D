@@ -237,12 +237,14 @@ namespace CarMechanicSimulator3D.Bootstrap
             CreateActionButton(canvasObject.transform, "2x", new Vector2(1f, 1f),
                 new Vector2(1f, 1f), new Vector2(-125f, -70f), new Vector2(100f, 58f), timeController.FastForward);
 
-            CreateActionButton(canvasObject.transform, "AUTO MODE", new Vector2(0f, 1f),
+            Button modeButton = CreateActionButton(canvasObject.transform, "AUTO MODE", new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(150f, -70f), new Vector2(220f, 58f),
                 drivetrain.ToggleAutomatic);
+            TransmissionModeIndicator modeIndicator = modeButton.gameObject.AddComponent<TransmissionModeIndicator>();
+            modeIndicator.Configure(drivetrain, modeButton.GetComponentInChildren<Text>());
         }
 
-        private void CreateActionButton(Transform parent, string caption, Vector2 anchorMin, Vector2 anchorMax,
+        private Button CreateActionButton(Transform parent, string caption, Vector2 anchorMin, Vector2 anchorMax,
             Vector2 position, Vector2 size, UnityEngine.Events.UnityAction action)
         {
             GameObject buttonObject = new GameObject(caption, typeof(RectTransform), typeof(Image), typeof(Button));
@@ -254,12 +256,14 @@ namespace CarMechanicSimulator3D.Bootstrap
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             buttonObject.GetComponent<Image>().color = new Color(0.1f, 0.28f, 0.18f, 0.9f);
-            buttonObject.GetComponent<Button>().onClick.AddListener(action);
+            Button button = buttonObject.GetComponent<Button>();
+            button.onClick.AddListener(action);
             Text label = CreateText(buttonObject.transform, "Label", caption, Vector2.zero, Vector2.one,
                 Vector2.zero, Vector2.zero, 22);
             RectTransform labelRect = label.GetComponent<RectTransform>();
             labelRect.offsetMin = Vector2.zero;
             labelRect.offsetMax = Vector2.zero;
+            return button;
         }
 
         private void CreateControl(Transform parent, string caption, MobileControlButton.ControlAction action,
