@@ -67,13 +67,32 @@ namespace CarMechanicSimulator3D.UI
                 new Vector2(0.96f, 0.28f), 24);
             selectedText.alignment = TextAnchor.MiddleCenter;
 
-            GameObject list = new GameObject("Parts List", typeof(RectTransform));
+            GameObject list = new GameObject("Parts List", typeof(RectTransform), typeof(Image), typeof(Mask), typeof(ScrollRect));
             list.transform.SetParent(window.transform, false);
             RectTransform listRect = list.GetComponent<RectTransform>();
             listRect.anchorMin = new Vector2(0.06f, 0.32f);
             listRect.anchorMax = new Vector2(0.94f, 0.9f);
             listRect.offsetMin = Vector2.zero;
             listRect.offsetMax = Vector2.zero;
+            list.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.01f);
+            list.GetComponent<Mask>().showMaskGraphic = false;
+
+            GameObject content = new GameObject("Content", typeof(RectTransform));
+            content.transform.SetParent(list.transform, false);
+            RectTransform contentRect = content.GetComponent<RectTransform>();
+            contentRect.anchorMin = new Vector2(0f, 1f);
+            contentRect.anchorMax = new Vector2(1f, 1f);
+            contentRect.pivot = new Vector2(0.5f, 1f);
+            contentRect.anchoredPosition = Vector2.zero;
+            contentRect.sizeDelta = new Vector2(0f, Mathf.Max(520f, (parts == null ? 0 : parts.Length) * 38f));
+
+            ScrollRect scroll = list.GetComponent<ScrollRect>();
+            scroll.content = contentRect;
+            scroll.viewport = listRect;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 38f;
 
             if (parts != null)
             {
@@ -82,8 +101,8 @@ namespace CarMechanicSimulator3D.UI
                     VehiclePartCondition part = parts[i];
                     if (part == null) continue;
                     int index = i;
-                    Button button = MakeButton(list.transform, part.name, new Vector2(380f, -i * 33f),
-                        new Vector2(760f, 30f), () => SelectPart(index));
+                    Button button = MakeButton(content.transform, part.name, new Vector2(380f, -i * 38f),
+                        new Vector2(760f, 35f), () => SelectPart(index));
                     button.gameObject.name = "Part " + i;
                     Text label = button.GetComponentInChildren<Text>();
                     label.alignment = TextAnchor.MiddleLeft;
@@ -192,7 +211,7 @@ namespace CarMechanicSimulator3D.UI
                 {
                     for (int i = 0; i < parts.Length; i++)
                     {
-                        Transform item = list.Find("Part " + i);
+                        Transform item = list.Find("Content/Part " + i);
                         if (item != null && parts[i] != null)
                         {
                             Text label = item.GetComponentInChildren<Text>();
