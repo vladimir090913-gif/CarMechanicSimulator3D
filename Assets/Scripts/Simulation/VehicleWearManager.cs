@@ -63,8 +63,30 @@ namespace CarMechanicSimulator3D.Simulation
                 }
             }
 
+            float engineHealth = 1f;
+            float gearboxHealth = 1f;
+            float coolingHealth = 1f;
+            float suspensionHealth = 1f;
+            if (parts != null)
+            {
+                foreach (VehiclePartCondition part in parts)
+                {
+                    if (part == null) continue;
+                    float health = part.Condition / 100f;
+                    switch (part.Type)
+                    {
+                        case VehiclePartCondition.PartType.Engine: engineHealth = Mathf.Min(engineHealth, health); break;
+                        case VehiclePartCondition.PartType.Gearbox: gearboxHealth = Mathf.Min(gearboxHealth, health); break;
+                        case VehiclePartCondition.PartType.Cooling: coolingHealth = Mathf.Min(coolingHealth, health); break;
+                        case VehiclePartCondition.PartType.Suspension: suspensionHealth = Mathf.Min(suspensionHealth, health); break;
+                    }
+                }
+            }
+            if (drivetrain != null)
+                drivetrain.SetMechanicalHealth(engineHealth, gearboxHealth, coolingHealth);
             if (car != null)
             {
+                car.SetSuspensionHealth(suspensionHealth);
                 foreach (VehiclePartCondition part in parts)
                 {
                     if (part != null && part.Type == VehiclePartCondition.PartType.Brakes)
