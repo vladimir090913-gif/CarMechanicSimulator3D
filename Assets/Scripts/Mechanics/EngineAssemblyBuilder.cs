@@ -130,7 +130,7 @@ namespace CarMechanicSimulator3D.Mechanics
             else if (partName.Contains("Oil")) type = VehiclePartCondition.PartType.Lubrication;
             else if (partName.Contains("Fuel")) type = VehiclePartCondition.PartType.FuelSystem;
             else if (partName.Contains("Radiator")) type = VehiclePartCondition.PartType.Cooling;
-            else if (partName.Contains("Battery")) type = VehiclePartCondition.PartType.FuelSystem;
+            else if (partName.Contains("Battery")) type = VehiclePartCondition.PartType.Electrical;
             else if (partName.Contains("Exhaust")) type = VehiclePartCondition.PartType.Exhaust;
             condition.Configure(type);
             partConditions.Add(condition);
