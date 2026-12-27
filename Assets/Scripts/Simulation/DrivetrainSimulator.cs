@@ -1,0 +1,77 @@
+using UnityEngine;
+
+namespace CarMechanicSimulator3D.Simulation
+{
+    public class DrivetrainSimulator : MonoBehaviour
+    {
+        [Header("Engine")]
+        [SerializeField] private float idleRpm = 850f;
+        [SerializeField] private float redlineRpm = 6500f;
+        [SerializeField] private float maxEngineWear = 100f;
+
+        [Header("Transmission")]
+        [SerializeField] private float[] gearRatios = { -3.2f, 0f, 3.4f, 2.1f, 1.4f, 1f, 0.8f, 0.65f };
+        [SerializeField] private float finalDrive = 3.9f;
+        [SerializeField] private int gearIndex = 2;
+
+        [Header("Wear rates per second")]
+        [SerializeField] private float engineWearAtRedline = 0.025f;
+        [SerializeField] private float clutchWearPerShift = 0.08f;
+        [SerializeField] private float gearboxWearAtBadShift = 0.04f;
+
+        public float EngineRpm { get; private set; }
+        public float EngineWear { get; private set; }
+        public float ClutchWear { get; private set; }
+        public float GearboxWear { get; private set; }
+        public int CurrentGear => gearIndex - 1;
+        public float EngineHealth => 1f - Mathf.Clamp01(EngineWear / maxEngineWear);
+
+        private float throttle;
+        private float vehicleSpeedKmh;
+        private float shiftCooldown;
+
+        public void SetInputs(float throttleInput, float speedKmh)
+        {
+            throttle = Mathf.Clamp01(throttleInput);
+            vehicleSpeedKmh = Mathf.Max(0f, speedKmh);
+        }
+
+        public void ShiftUp() => ChangeGear(1);
+        public void ShiftDown() => ChangeGear(-1);
+
+        private void ChangeGear(int direction)
+        {
+            int next = Mathf.Clamp(gearIndex + direction, 0, gearRatios.Length - 1);
+            if (next == gearIndex) return;
+
+            float rpmBefore = EngineRpm;
+            gearIndex = next;
+            shiftCooldown = 0.25f;
+            ClutchWear = Mathf.Clamp(ClutchWear + clutchWearPerShift, 0f, 100f);
+
+            if (rpmBefore > redlineRpm * 0.85f)
+                GearboxWear = Mathf.Clamp(GearboxWear + gearboxWearAtBadShift, 0f, 100f);
+        }
+
+        private void Update()
+        {
+            float ratio = Mathf.Abs(gearRatios[Mathf.Clamp(gearIndex, 0, gearRatios.Length - 1)] * finalDrive);
+            float speedRpm = vehicleSpeedKmh * ratio * 35f;
+            float targetRpm = Mathf.Lerp(idleRpm, redlineRpm, throttle);
+            if (gearIndex != 1 && ratio > 0.01f && vehicleSpeedKmh > 1f)
+                targetRpm = Mathf.Max(idleRpm, speedRpm);
+            EngineRpm = Mathf.Clamp(Mathf.Lerp(EngineRpm == 0f ? idleRpm : EngineRpm, targetRpm, Time.deltaTime * 4f), idleRpm, redlineRpm);
+
+            shiftCooldown = Mathf.Max(0f, shiftCooldown - Time.deltaTime);
+            if (EngineRpm > redlineRpm * 0.92f)
+                EngineWear = Mathf.Clamp(EngineWear + engineWearAtRedline * Time.deltaTime, 0f, maxEngineWear);
+        }
+
+        public string GetDrivetrainStatus()
+        {
+            return $"Двигатель: {EngineRpm:0} об/мин, ресурс {100f - EngineWear:0.0}%\n" +
+                   $"Сцепление: износ {ClutchWear:0.0}%\n" +
+                   $"КПП: износ {GearboxWear:0.0}%";
+        }
+    }
+}
