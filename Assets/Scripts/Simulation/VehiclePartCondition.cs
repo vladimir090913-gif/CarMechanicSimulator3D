@@ -6,7 +6,7 @@ namespace CarMechanicSimulator3D.Simulation
     {
         public enum PartType
         {
-            Engine, Clutch, Gearbox, Brakes, Suspension, Cooling, Lubrication, FuelSystem, Exhaust
+            Engine, Clutch, Gearbox, Brakes, Suspension, Cooling, Lubrication, FuelSystem, Electrical, Exhaust
         }
 
         [SerializeField] private PartType partType;
@@ -63,6 +63,7 @@ namespace CarMechanicSimulator3D.Simulation
                 case PartType.Cooling: return "Отводит тепло и защищает двигатель от перегрева.";
                 case PartType.Lubrication: return "Снижает трение и износ движущихся деталей.";
                 case PartType.FuelSystem: return "Подаёт топливо к двигателю.";
+                case PartType.Electrical: return "Питает стартер и бортовые электрические системы автомобиля.";
                 case PartType.Exhaust: return "Отводит выхлопные газы от двигателя.";
                 default: return "Узел автомобиля.";
             }
@@ -83,6 +84,7 @@ namespace CarMechanicSimulator3D.Simulation
                     case PartType.Cooling: return "Температура двигателя может повышаться.";
                     case PartType.Lubrication: return "Растёт риск повышенного трения и перегрева.";
                     case PartType.FuelSystem: return "Возможны перебои подачи топлива.";
+                    case PartType.Electrical: return "Стартер может вращаться медленно или двигатель не запустится.";
                     case PartType.Exhaust: return "Возможны повышенный шум и сопротивление выхлопа.";
                 }
             }
