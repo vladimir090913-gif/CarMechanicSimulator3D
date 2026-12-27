@@ -49,8 +49,11 @@ namespace CarMechanicSimulator3D.Vehicle
             if (frontLeft == null || frontRight == null || rearLeft == null || rearRight == null)
                 return;
 
-            frontLeft.steerAngle = steering * maxSteerAngle * Mathf.Lerp(0.55f, 1f, suspensionHealth);
-            frontRight.steerAngle = steering * maxSteerAngle * Mathf.Lerp(0.55f, 1f, suspensionHealth);
+            float speedSteeringFactor = Mathf.InverseLerp(0f, 150f, SpeedKmh);
+            float steeringAtSpeed = Mathf.Lerp(1f, 0.48f, speedSteeringFactor);
+            float suspensionSteering = Mathf.Lerp(0.55f, 1f, suspensionHealth);
+            frontLeft.steerAngle = steering * maxSteerAngle * steeringAtSpeed * suspensionSteering;
+            frontRight.steerAngle = steering * maxSteerAngle * steeringAtSpeed * suspensionSteering;
             SetGrip(frontLeft, suspensionHealth);
             SetGrip(frontRight, suspensionHealth);
             SetGrip(rearLeft, suspensionHealth);
