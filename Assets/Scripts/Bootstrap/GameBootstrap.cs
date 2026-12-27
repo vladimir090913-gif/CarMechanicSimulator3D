@@ -192,6 +192,11 @@ namespace CarMechanicSimulator3D.Bootstrap
             WheelCollider rl = CreateWheel(root.transform, "Rear Left Wheel", -0.94f, -1.25f);
             WheelCollider rr = CreateWheel(root.transform, "Rear Right Wheel", 0.94f, -1.25f);
 
+            bodyRenderers.AddRange(fl.GetComponentsInChildren<Renderer>());
+            bodyRenderers.AddRange(fr.GetComponentsInChildren<Renderer>());
+            bodyRenderers.AddRange(rl.GetComponentsInChildren<Renderer>());
+            bodyRenderers.AddRange(rr.GetComponentsInChildren<Renderer>());
+
             CarController controller = root.AddComponent<CarController>();
             SetPrivate(controller, "frontLeft", fl);
             SetPrivate(controller, "frontRight", fr);
