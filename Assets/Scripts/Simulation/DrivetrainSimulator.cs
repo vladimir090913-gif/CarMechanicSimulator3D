@@ -279,6 +279,13 @@ namespace CarMechanicSimulator3D.Simulation
                 saveTimer = 0f;
             }
 
+            if (enginePartHealth <= 0.01f && engineRunning)
+            {
+                engineRunning = false;
+                throttle = 0f;
+                SaveState();
+            }
+
             if (!engineRunning)
             {
                 EngineRpm = Mathf.MoveTowards(EngineRpm, 0f, redlineRpm * Time.deltaTime * 2f);
