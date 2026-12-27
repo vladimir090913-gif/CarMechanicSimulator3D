@@ -20,7 +20,8 @@ namespace CarMechanicSimulator3D.UI
             if (part == null) return;
             if (panel == null) Build();
             selectedPart = part;
-            infoText.text = part.GetStatus() + "\nНажми «ПОЧИНИТЬ», чтобы восстановить состояние детали.";
+            infoText.text = part.GetStatus() + "\n" + part.GetTechnicalDescription() + "\n" +
+                part.GetFailureSymptoms() + "\nНажми «ПОЧИНИТЬ», чтобы восстановить состояние детали.";
             panel.SetActive(true);
         }
 
