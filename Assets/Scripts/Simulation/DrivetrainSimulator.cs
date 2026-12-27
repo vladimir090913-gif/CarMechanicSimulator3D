@@ -41,14 +41,16 @@ namespace CarMechanicSimulator3D.Simulation
                 float engineHealth = 1f - Mathf.Clamp01(EngineWear / maxEngineWear);
                 float clutchHealth = 1f - Mathf.Clamp01(ClutchWear / 100f) * 0.55f;
                 float gearboxHealth = 1f - Mathf.Clamp01(GearboxWear / 100f) * 0.4f;
-                return selected / firstGear * engineHealth * clutchHealth * gearboxHealth * enginePartHealth * gearboxPartHealth;
+                return selected / firstGear * engineHealth * clutchHealth * gearboxHealth * enginePartHealth * gearboxPartHealth * (1f - clutchPedal);
             }
         }
         public float EngineHealth => 1f - Mathf.Clamp01(EngineWear / maxEngineWear);
+        public float ClutchPedal => clutchPedal;
 
         private float throttle;
         private float vehicleSpeedKmh;
         private float shiftCooldown;
+        private float clutchPedal;
         private float enginePartHealth = 1f;
         private float gearboxPartHealth = 1f;
         private float coolingPartHealth = 1f;
@@ -88,8 +90,8 @@ namespace CarMechanicSimulator3D.Simulation
             vehicleSpeedKmh = Mathf.Max(0f, speedKmh);
         }
 
-        public void ShiftUp() { automaticTransmission = false; ChangeGear(1); }
-        public void ShiftDown() { automaticTransmission = false; ChangeGear(-1); }
+        public void ShiftUp() { automaticTransmission = false; ChangeGear(1, false); }
+        public void ShiftDown() { automaticTransmission = false; ChangeGear(-1, false); }
         public void ToggleAutomatic()
         {
             automaticTransmission = !automaticTransmission;
@@ -97,6 +99,7 @@ namespace CarMechanicSimulator3D.Simulation
             SaveState();
         }
         public void SetAutomatic(bool enabled) => automaticTransmission = enabled;
+        public void SetClutch(float value) => clutchPedal = Mathf.Clamp01(value);
 
         public void SetMechanicalHealth(float engineCondition, float gearboxCondition, float coolingCondition)
         {
@@ -105,7 +108,7 @@ namespace CarMechanicSimulator3D.Simulation
             coolingPartHealth = Mathf.Clamp01(coolingCondition);
         }
 
-        private void ChangeGear(int direction)
+        private void ChangeGear(int direction, bool automaticShift = false)
         {
             int next = Mathf.Clamp(gearIndex + direction, 0, gearRatios.Length - 1);
             if (next == gearIndex) return;
@@ -113,7 +116,8 @@ namespace CarMechanicSimulator3D.Simulation
             float rpmBefore = EngineRpm;
             gearIndex = next;
             shiftCooldown = 0.25f;
-            ClutchWear = Mathf.Clamp(ClutchWear + clutchWearPerShift, 0f, 100f);
+            float shiftWear = automaticShift ? clutchWearPerShift * 0.15f : clutchWearPerShift * (clutchPedal > 0.5f ? 0.25f : 1.5f);
+            ClutchWear = Mathf.Clamp(ClutchWear + shiftWear, 0f, 100f);
 
             if (rpmBefore > redlineRpm * 0.85f)
                 GearboxWear = Mathf.Clamp(GearboxWear + gearboxWearAtBadShift, 0f, 100f);
@@ -147,11 +151,11 @@ namespace CarMechanicSimulator3D.Simulation
             if (automaticTransmission && shiftCooldown <= 0f)
             {
                 if (gearIndex == 1 && throttle > 0.05f)
-                    ChangeGear(1);
+                    ChangeGear(1, true);
                 else if (gearIndex >= 2 && gearIndex < gearRatios.Length - 1 && EngineRpm > redlineRpm * 0.84f)
-                    ChangeGear(1);
+                    ChangeGear(1, true);
                 else if (gearIndex > 2 && EngineRpm < idleRpm * 1.65f && vehicleSpeedKmh > 8f)
-                    ChangeGear(-1);
+                    ChangeGear(-1, true);
             }
         }
 
