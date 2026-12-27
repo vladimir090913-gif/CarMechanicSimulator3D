@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using CarMechanicSimulator3D.Simulation;
 using CarMechanicSimulator3D.Diagnostics;
 
 namespace CarMechanicSimulator3D.UI
@@ -8,14 +7,14 @@ namespace CarMechanicSimulator3D.UI
     public class DiagnosticsPanel : MonoBehaviour
     {
         private TechnicalDiagnostics diagnostics;
-        private VehicleWearManager wearManager;
+        private WorkshopServicePanel servicePanel;
         private GameObject panelObject;
         private Text reportText;
 
-        public void Configure(TechnicalDiagnostics reportSource, VehicleWearManager repairSource)
+        public void Configure(TechnicalDiagnostics reportSource, WorkshopServicePanel workshopService)
         {
             diagnostics = reportSource;
-            wearManager = repairSource;
+            servicePanel = workshopService;
             BuildPanel();
         }
 
@@ -48,10 +47,10 @@ namespace CarMechanicSimulator3D.UI
             reportText.horizontalOverflow = HorizontalWrapMode.Wrap;
             reportText.verticalOverflow = VerticalWrapMode.Overflow;
 
-            CreateButton(panelObject.transform, "REPAIR ALL", new Vector2(-150f, -260f), () =>
+            CreateButton(panelObject.transform, "OPEN WORKSHOP", new Vector2(-150f, -260f), () =>
             {
-                if (wearManager != null) wearManager.RepairAll();
-                ShowReport();
+                panelObject.SetActive(false);
+                if (servicePanel != null) servicePanel.Open();
             });
             CreateButton(panelObject.transform, "CLOSE", new Vector2(150f, -260f),
                 () => panelObject.SetActive(false));
