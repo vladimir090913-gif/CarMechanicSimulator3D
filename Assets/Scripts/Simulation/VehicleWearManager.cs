@@ -13,7 +13,7 @@ namespace CarMechanicSimulator3D.Simulation
         [SerializeField] private float engineStressAtHighRpm = 1.5f;
         [SerializeField] private float coolingStressAtHighRpm = 0.7f;
         [SerializeField] private float suspensionStressAtSpeed = 0.15f;
-        [SerializeField] private float brakeStressWhileBraking = 1f;
+        [SerializeField] private float brakeStressWhileBraking = 0.12f;
 
         public VehiclePartCondition[] Parts => parts;
         private float saveTimer;
