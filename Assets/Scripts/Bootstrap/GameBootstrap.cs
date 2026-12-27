@@ -350,6 +350,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             WorkshopContractPanel contracts = canvasObject.AddComponent<WorkshopContractPanel>();
             contracts.Configure(vehicleWear == null ? null : vehicleWear.Parts, workshopMode, servicePanel);
             PartInspectionPanel inspectionPanel = canvasObject.AddComponent<PartInspectionPanel>();
+            inspectionPanel.ConfigureService(servicePanel);
             PartInspectionController inspectionController = gameCamera.gameObject.AddComponent<PartInspectionController>();
             inspectionController.Configure(gameCamera, technicalView, inspectionPanel);
 
