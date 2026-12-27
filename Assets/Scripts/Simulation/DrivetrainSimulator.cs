@@ -27,6 +27,7 @@ namespace CarMechanicSimulator3D.Simulation
         [SerializeField] private float gearboxWearAtBadShift = 0.04f;
 
         public float EngineRpm { get; private set; }
+        public float EngineTemperature { get; private set; } = 90f;
         public float EngineWear { get; private set; }
         public float ClutchWear { get; private set; }
         public float GearboxWear { get; private set; }
@@ -143,12 +144,17 @@ namespace CarMechanicSimulator3D.Simulation
             if (gearIndex != 1 && ratio > 0.01f && vehicleSpeedKmh > 1f)
                 targetRpm = Mathf.Max(idleRpm, speedRpm);
             EngineRpm = Mathf.Clamp(Mathf.Lerp(EngineRpm == 0f ? idleRpm : EngineRpm, targetRpm, Time.deltaTime * 4f), idleRpm, redlineRpm);
+            float rpmLoad = Mathf.InverseLerp(idleRpm, redlineRpm, EngineRpm);
+            float targetTemperature = 70f + rpmLoad * 35f + (1f - coolingPartHealth) * 45f;
+            EngineTemperature = Mathf.Lerp(EngineTemperature, targetTemperature, Time.deltaTime * 0.02f);
 
             shiftCooldown = Mathf.Max(0f, shiftCooldown - Time.deltaTime);
             if (EngineRpm > redlineRpm * 0.92f)
                 EngineWear = Mathf.Clamp(EngineWear + engineWearAtRedline * Time.deltaTime, 0f, maxEngineWear);
             if (coolingPartHealth < 0.5f && EngineRpm > 2500f)
                 EngineWear = Mathf.Clamp(EngineWear + (1f - coolingPartHealth) * 0.08f * Time.deltaTime, 0f, maxEngineWear);
+            if (EngineTemperature > 110f)
+                EngineWear = Mathf.Clamp(EngineWear + (EngineTemperature - 110f) * 0.0015f * Time.deltaTime, 0f, maxEngineWear);
 
             if (automaticTransmission && shiftCooldown <= 0f)
             {
@@ -163,7 +169,7 @@ namespace CarMechanicSimulator3D.Simulation
 
         public string GetDrivetrainStatus()
         {
-            return $"Двигатель: {EngineRpm:0} об/мин, ресурс {100f - EngineWear:0.0}%\n" +
+            return $"Двигатель: {EngineRpm:0} об/мин, температура {EngineTemperature:0}°C, ресурс {100f - EngineWear:0.0}%\n" +
                    $"Сцепление: износ {ClutchWear:0.0}%\n" +
                    $"КПП: износ {GearboxWear:0.0}%";
         }
