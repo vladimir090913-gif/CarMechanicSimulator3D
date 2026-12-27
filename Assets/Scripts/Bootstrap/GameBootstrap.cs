@@ -265,6 +265,9 @@ namespace CarMechanicSimulator3D.Bootstrap
             CreateActionButton(canvasObject.transform, "WORKSHOP / TRACK", new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(400f, -70f), new Vector2(260f, 58f),
                 workshopMode.ToggleWorkshop);
+            CreateActionButton(canvasObject.transform, "LIFT UP / DOWN", new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(400f, -145f), new Vector2(260f, 58f),
+                workshopMode.ToggleLift);
         }
 
         private Button CreateActionButton(Transform parent, string caption, Vector2 anchorMin, Vector2 anchorMax,
