@@ -34,6 +34,8 @@ namespace CarMechanicSimulator3D.Simulation
         private float vehicleSpeedKmh;
         private float shiftCooldown;
 
+        public void Configure(CarController controller) => carController = controller;
+
         public void SetInputs(float throttleInput, float speedKmh)
         {
             throttle = Mathf.Clamp01(throttleInput);
