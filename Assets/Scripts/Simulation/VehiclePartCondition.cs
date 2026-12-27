@@ -16,7 +16,10 @@ namespace CarMechanicSimulator3D.Simulation
         public PartType Type => partType;
         public float Condition => condition;
         public int ReplacementCount { get; private set; }
-        public bool NeedsService => condition <= 35f;
+        public bool IsInstalled { get; private set; } = true;
+        public bool NeedsService => !IsInstalled || condition <= 35f;
+        private Renderer[] cachedRenderers;
+        private Collider[] cachedColliders;
         private string SaveKey => "CMS3D_Part_" + gameObject.name;
 
         public void Configure(PartType type, float initialCondition = 100f)
@@ -24,11 +27,15 @@ namespace CarMechanicSimulator3D.Simulation
             partType = type;
             condition = PlayerPrefs.GetFloat(SaveKey, Mathf.Clamp(initialCondition, 0f, 100f));
             ReplacementCount = PlayerPrefs.GetInt(SaveKey + "_Replacements", 0);
+            IsInstalled = PlayerPrefs.GetInt(SaveKey + "_Installed", 1) == 1;
+            cachedRenderers = GetComponentsInChildren<Renderer>(true);
+            cachedColliders = GetComponentsInChildren<Collider>(true);
+            ApplyInstalledVisuals();
         }
 
         public void ApplyStress(float stress)
         {
-            if (stress <= 0f) return;
+            if (!IsInstalled || stress <= 0f) return;
             condition = Mathf.Clamp(condition - stress * wearPerSecond * Time.deltaTime, 0f, 100f);
         }
 
@@ -41,14 +48,39 @@ namespace CarMechanicSimulator3D.Simulation
         public void Replace()
         {
             condition = 100f;
+            IsInstalled = true;
             ReplacementCount++;
+            ApplyInstalledVisuals();
             SaveState();
+        }
+
+        public void Remove()
+        {
+            IsInstalled = false;
+            ApplyInstalledVisuals();
+            SaveState();
+        }
+
+        public void Install()
+        {
+            Replace();
+        }
+
+        private void ApplyInstalledVisuals()
+        {
+            if (cachedRenderers != null)
+                foreach (Renderer item in cachedRenderers)
+                    if (item != null) item.enabled = IsInstalled;
+            if (cachedColliders != null)
+                foreach (Collider item in cachedColliders)
+                    if (item != null) item.enabled = IsInstalled;
         }
 
         public void SaveState()
         {
             PlayerPrefs.SetFloat(SaveKey, condition);
             PlayerPrefs.SetInt(SaveKey + "_Replacements", ReplacementCount);
+            PlayerPrefs.SetInt(SaveKey + "_Installed", IsInstalled ? 1 : 0);
         }
 
         public string GetTechnicalDescription()
@@ -71,6 +103,7 @@ namespace CarMechanicSimulator3D.Simulation
 
         public string GetFailureSymptoms()
         {
+            if (!IsInstalled) return "Симптомы: компонент снят. Система не может работать штатно до установки детали.";
             if (condition > 75f) return "Симптомы: узел работает в нормальном диапазоне.";
             if (condition > 35f)
             {
@@ -93,7 +126,7 @@ namespace CarMechanicSimulator3D.Simulation
 
         public string GetStatus()
         {
-            string state = condition > 75f ? "исправна" : condition > 35f ? "изношена" : "требует ремонта";
+            string state = !IsInstalled ? "снята" : condition > 75f ? "исправна" : condition > 35f ? "изношена" : "требует ремонта";
             string replacementInfo = ReplacementCount > 0 ? $"; заменена {ReplacementCount} раз" : string.Empty;
             return $"{partType}: {condition:0}% — {state}{replacementInfo}";
         }
