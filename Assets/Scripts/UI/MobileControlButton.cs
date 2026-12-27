@@ -9,7 +9,7 @@ namespace CarMechanicSimulator3D.UI
     {
         public enum ControlAction
         {
-            Throttle, Brake, SteerLeft, SteerRight, Handbrake, ShiftUp, ShiftDown
+            Throttle, Brake, SteerLeft, SteerRight, Handbrake, Clutch, ShiftUp, ShiftDown
         }
 
         [SerializeField] private ControlAction action;
@@ -51,6 +51,7 @@ namespace CarMechanicSimulator3D.UI
                 case ControlAction.SteerLeft: car.SetSteering(-1f); break;
                 case ControlAction.SteerRight: car.SetSteering(1f); break;
                 case ControlAction.Handbrake: car.SetHandbrake(true); break;
+                case ControlAction.Clutch: if (drivetrain != null) drivetrain.SetClutch(1f); break;
             }
         }
 
@@ -67,6 +68,7 @@ namespace CarMechanicSimulator3D.UI
                 case ControlAction.SteerLeft:
                 case ControlAction.SteerRight: car.SetSteering(0f); break;
                 case ControlAction.Handbrake: car.SetHandbrake(false); break;
+                case ControlAction.Clutch: if (drivetrain != null) drivetrain.SetClutch(0f); break;
             }
         }
 
