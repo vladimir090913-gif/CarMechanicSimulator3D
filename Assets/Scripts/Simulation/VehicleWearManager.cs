@@ -13,6 +13,7 @@ namespace CarMechanicSimulator3D.Simulation
         [SerializeField] private float engineStressAtHighRpm = 1.5f;
         [SerializeField] private float coolingStressAtHighRpm = 0.7f;
         [SerializeField] private float suspensionStressAtSpeed = 0.15f;
+        [SerializeField] private float brakeStressWhileBraking = 1f;
 
         public void Configure(CarController vehicle, DrivetrainSimulator simulator, VehiclePartCondition[] vehicleParts)
         {
@@ -45,6 +46,9 @@ namespace CarMechanicSimulator3D.Simulation
                         break;
                     case VehiclePartCondition.PartType.Gearbox:
                         part.ApplyStress(rpmFactor * 0.35f);
+                        break;
+                    case VehiclePartCondition.PartType.Brakes:
+                        part.ApplyStress((car == null ? 0f : car.BrakeInput) * brakeStressWhileBraking);
                         break;
                 }
             }
