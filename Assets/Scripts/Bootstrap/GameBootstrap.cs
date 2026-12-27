@@ -168,6 +168,25 @@ namespace CarMechanicSimulator3D.Bootstrap
             bodyRenderers.Add(CreateBodyPart(root.transform, "Front Grille", new Vector3(0f, 0.02f, 2.05f),
                 new Vector3(0.7f, 0.14f, 0.045f), new Color(0.035f, 0.04f, 0.045f)).GetComponent<Renderer>());
 
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Left Mirror", new Vector3(-0.88f, 0.68f, 0.55f),
+                new Vector3(0.22f, 0.14f, 0.3f), new Color(0.06f, 0.07f, 0.08f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Right Mirror", new Vector3(0.88f, 0.68f, 0.55f),
+                new Vector3(0.22f, 0.14f, 0.3f), new Color(0.06f, 0.07f, 0.08f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Left Door Handle", new Vector3(-0.91f, 0.28f, -0.35f),
+                new Vector3(0.035f, 0.055f, 0.22f), new Color(0.68f, 0.7f, 0.72f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Right Door Handle", new Vector3(0.91f, 0.28f, -0.35f),
+                new Vector3(0.035f, 0.055f, 0.22f), new Color(0.68f, 0.7f, 0.72f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Left Side Skirt", new Vector3(-0.88f, -0.08f, -0.05f),
+                new Vector3(0.12f, 0.16f, 2.45f), new Color(0.045f, 0.05f, 0.06f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Right Side Skirt", new Vector3(0.88f, -0.08f, -0.05f),
+                new Vector3(0.12f, 0.16f, 2.45f), new Color(0.045f, 0.05f, 0.06f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Hood Vent Left", new Vector3(-0.38f, 0.55f, 1.12f),
+                new Vector3(0.12f, 0.035f, 0.48f), new Color(0.025f, 0.03f, 0.035f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Hood Vent Right", new Vector3(0.38f, 0.55f, 1.12f),
+                new Vector3(0.12f, 0.035f, 0.48f), new Color(0.025f, 0.03f, 0.035f)).GetComponent<Renderer>());
+            bodyRenderers.Add(CreateBodyPart(root.transform, "Rear Spoiler", new Vector3(0f, 0.83f, -1.92f),
+                new Vector3(1.45f, 0.08f, 0.28f), new Color(0.045f, 0.05f, 0.06f)).GetComponent<Renderer>());
+
             WheelCollider fl = CreateWheel(root.transform, "Front Left Wheel", -0.94f, 1.25f);
             WheelCollider fr = CreateWheel(root.transform, "Front Right Wheel", 0.94f, 1.25f);
             WheelCollider rl = CreateWheel(root.transform, "Rear Left Wheel", -0.94f, -1.25f);
