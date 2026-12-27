@@ -12,14 +12,16 @@ namespace CarMechanicSimulator3D.UI
         [SerializeField] private Text speedText;
         [SerializeField] private Text rpmText;
         [SerializeField] private Text gearText;
+        [SerializeField] private Text temperatureText;
 
-        public void Configure(CarController vehicle, DrivetrainSimulator simulator, Text speed, Text rpm, Text gear)
+        public void Configure(CarController vehicle, DrivetrainSimulator simulator, Text speed, Text rpm, Text gear, Text temperature)
         {
             car = vehicle;
             drivetrain = simulator;
             speedText = speed;
             rpmText = rpm;
             gearText = gear;
+            temperatureText = temperature;
         }
 
         private void Update()
@@ -30,6 +32,7 @@ namespace CarMechanicSimulator3D.UI
             if (drivetrain != null)
             {
                 if (rpmText != null) rpmText.text = Mathf.RoundToInt(drivetrain.EngineRpm) + " об/мин";
+                if (temperatureText != null) temperatureText.text = Mathf.RoundToInt(drivetrain.EngineTemperature) + " °C";
                 if (gearText != null)
                 {
                     int gear = drivetrain.CurrentGear;
