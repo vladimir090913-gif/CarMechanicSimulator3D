@@ -185,13 +185,13 @@ namespace CarMechanicSimulator3D.Simulation
             int currentDriveDirection = gearIndex == 0 ? -1 : gearIndex >= 2 ? 1 : 0;
             int nextDriveDirection = next == 0 ? -1 : next >= 2 ? 1 : 0;
             if (currentDriveDirection != 0 && nextDriveDirection != 0 &&
-                currentDriveDirection != nextDriveDirection && Mathf.Abs(vehicleSpeedKmh) > 5f)
+                nextDriveDirection != 0 && currentDriveDirection != nextDriveDirection && Mathf.Abs(vehicleSpeedKmh) > 5f)
                 return;
 
             float rpmBefore = EngineRpm;
             float targetRatio = Mathf.Abs(gearRatios[next] * finalDrive);
             float estimatedRpm = Mathf.Abs(vehicleSpeedKmh) * targetRatio * 7.4f;
-            bool harshDownshift = !automaticShift && next > gearIndex &&
+            bool harshDownshift = !automaticShift && next < gearIndex &&
                 estimatedRpm > redlineRpm * 1.08f;
             if (harshDownshift)
             {
@@ -253,7 +253,7 @@ namespace CarMechanicSimulator3D.Simulation
 
             float targetTemperature = 70f + rpmLoad * 35f + (1f - coolingPartHealth) * 45f;
             float temperatureRate = targetTemperature > EngineTemperature ? 0.018f : 0.045f;
-            EngineTemperature = Mathf.Lerp(EngineTemperature, targetTemperature, Time.deltaTime * temperatureRate * 60f);
+            EngineTemperature = Mathf.Lerp(EngineTemperature, targetTemperature, Time.deltaTime * temperatureRate);
 
             shiftCooldown = Mathf.Max(0f, shiftCooldown - Time.deltaTime);
             if (EngineRpm > redlineRpm * 0.92f)
