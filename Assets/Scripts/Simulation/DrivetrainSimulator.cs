@@ -52,8 +52,35 @@ namespace CarMechanicSimulator3D.Simulation
         private float enginePartHealth = 1f;
         private float gearboxPartHealth = 1f;
         private float coolingPartHealth = 1f;
+        private float saveTimer;
+        private const string SavePrefix = "CMS3D_Drivetrain_";
 
-        public void Configure(CarController controller) => carController = controller;
+        public void Configure(CarController controller)
+        {
+            carController = controller;
+            EngineWear = PlayerPrefs.GetFloat(SavePrefix + "EngineWear", 0f);
+            ClutchWear = PlayerPrefs.GetFloat(SavePrefix + "ClutchWear", 0f);
+            GearboxWear = PlayerPrefs.GetFloat(SavePrefix + "GearboxWear", 0f);
+            gearIndex = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "Gear", gearIndex), 0, gearRatios.Length - 1);
+            automaticTransmission = PlayerPrefs.GetInt(SavePrefix + "Automatic", 0) == 1;
+        }
+
+        public void SaveState()
+        {
+            PlayerPrefs.SetFloat(SavePrefix + "EngineWear", EngineWear);
+            PlayerPrefs.SetFloat(SavePrefix + "ClutchWear", ClutchWear);
+            PlayerPrefs.SetFloat(SavePrefix + "GearboxWear", GearboxWear);
+            PlayerPrefs.SetInt(SavePrefix + "Gear", gearIndex);
+            PlayerPrefs.SetInt(SavePrefix + "Automatic", automaticTransmission ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveState();
+        }
+
+        private void OnApplicationQuit() => SaveState();
 
         public void SetInputs(float throttleInput, float speedKmh)
         {
@@ -63,7 +90,12 @@ namespace CarMechanicSimulator3D.Simulation
 
         public void ShiftUp() { automaticTransmission = false; ChangeGear(1); }
         public void ShiftDown() { automaticTransmission = false; ChangeGear(-1); }
-        public void ToggleAutomatic() => automaticTransmission = !automaticTransmission;
+        public void ToggleAutomatic()
+        {
+            automaticTransmission = !automaticTransmission;
+            if (automaticTransmission && gearIndex == 0) gearIndex = 1;
+            SaveState();
+        }
         public void SetAutomatic(bool enabled) => automaticTransmission = enabled;
 
         public void SetMechanicalHealth(float engineCondition, float gearboxCondition, float coolingCondition)
@@ -85,6 +117,7 @@ namespace CarMechanicSimulator3D.Simulation
 
             if (rpmBefore > redlineRpm * 0.85f)
                 GearboxWear = Mathf.Clamp(GearboxWear + gearboxWearAtBadShift, 0f, 100f);
+            SaveState();
         }
 
         private void Update()
@@ -94,6 +127,9 @@ namespace CarMechanicSimulator3D.Simulation
                 throttle = carController.ThrottleInput;
                 vehicleSpeedKmh = carController.SpeedKmh;
             }
+
+            saveTimer += Time.unscaledDeltaTime;
+            if (saveTimer >= 8f) { SaveState(); saveTimer = 0f; }
 
             float ratio = Mathf.Abs(gearRatios[Mathf.Clamp(gearIndex, 0, gearRatios.Length - 1)] * finalDrive);
             float speedRpm = vehicleSpeedKmh * ratio * 35f;
