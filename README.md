@@ -27,7 +27,8 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Scrollable workshop parts list supports the expanded component catalogue.
 - Battery condition can prevent engine starting when it becomes critically low.
 - Four brake discs/calipers and four suspension struts/control arms have individual condition values and contribute to vehicle handling/braking.
-- Service menu with repair and replacement actions, credits, paid refuelling and lift requirement for replacement.
+- Service menu with repair, removal, installation/replacement actions, credits, paid refuelling and lift requirement for component removal/installation.
+- Removed components are visibly hidden in technical view and disable or weaken their related vehicle systems; missing critical engine/fuel parts stop the engine, while missing brakes or suspension remove their corresponding performance.
 - Repair contracts: accept an order for the most worn component, restore it to at least 95% condition and claim a credit reward. Active contract progress is saved.
 - Part condition, replacement history, drivetrain wear, fuel, transmission mode, active repair contract and service credits are saved locally with PlayerPrefs.
 
@@ -57,6 +58,6 @@ Before distributing an APK, the project must be opened and compiled in the actua
 
 ## Known prototype limitations
 
-This is still a development prototype, not a finished commercial game. The car, engine, workshop and environment are assembled from Unity primitive meshes. The replacement action restores the selected component's condition and records replacement history, but does not yet swap a detailed 3D part model. Driving physics and automatic shifting are simplified. There are no production vehicle models, detailed disassembly animations, a full multi-car parts catalogue, story campaign, sound design or final visual effects yet. Workshop repair contracts are a first repeatable job loop, not a complete career campaign. The current source has not yet been compiled or play-tested in Unity; those checks are intentionally deferred until the gameplay implementation is complete.
+This is still a development prototype, not a finished commercial game. The car, engine, workshop and environment are assembled from Unity primitive meshes. The installation/replacement action restores the selected component's condition and records replacement history, but does not yet swap a detailed 3D part model. Driving physics and automatic shifting are simplified. There are no production vehicle models, detailed disassembly animations, a full multi-car parts catalogue, story campaign, sound design or final visual effects yet. Workshop repair contracts are a first repeatable job loop, not a complete career campaign. The current source has not yet been compiled or play-tested in Unity; those checks are intentionally deferred until the gameplay implementation is complete.
 
 No APK is published from this repository yet.
