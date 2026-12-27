@@ -41,7 +41,7 @@ namespace CarMechanicSimulator3D.Simulation
                 float engineHealth = 1f - Mathf.Clamp01(EngineWear / maxEngineWear);
                 float clutchHealth = 1f - Mathf.Clamp01(ClutchWear / 100f) * 0.55f;
                 float gearboxHealth = 1f - Mathf.Clamp01(GearboxWear / 100f) * 0.4f;
-                return selected / firstGear * engineHealth * clutchHealth * gearboxHealth;
+                return selected / firstGear * engineHealth * clutchHealth * gearboxHealth * enginePartHealth * gearboxPartHealth;
             }
         }
         public float EngineHealth => 1f - Mathf.Clamp01(EngineWear / maxEngineWear);
@@ -49,6 +49,9 @@ namespace CarMechanicSimulator3D.Simulation
         private float throttle;
         private float vehicleSpeedKmh;
         private float shiftCooldown;
+        private float enginePartHealth = 1f;
+        private float gearboxPartHealth = 1f;
+        private float coolingPartHealth = 1f;
 
         public void Configure(CarController controller) => carController = controller;
 
@@ -62,6 +65,13 @@ namespace CarMechanicSimulator3D.Simulation
         public void ShiftDown() { automaticTransmission = false; ChangeGear(-1); }
         public void ToggleAutomatic() => automaticTransmission = !automaticTransmission;
         public void SetAutomatic(bool enabled) => automaticTransmission = enabled;
+
+        public void SetMechanicalHealth(float engineCondition, float gearboxCondition, float coolingCondition)
+        {
+            enginePartHealth = Mathf.Clamp01(engineCondition);
+            gearboxPartHealth = Mathf.Clamp01(gearboxCondition);
+            coolingPartHealth = Mathf.Clamp01(coolingCondition);
+        }
 
         private void ChangeGear(int direction)
         {
@@ -95,6 +105,8 @@ namespace CarMechanicSimulator3D.Simulation
             shiftCooldown = Mathf.Max(0f, shiftCooldown - Time.deltaTime);
             if (EngineRpm > redlineRpm * 0.92f)
                 EngineWear = Mathf.Clamp(EngineWear + engineWearAtRedline * Time.deltaTime, 0f, maxEngineWear);
+            if (coolingPartHealth < 0.5f && EngineRpm > 2500f)
+                EngineWear = Mathf.Clamp(EngineWear + (1f - coolingPartHealth) * 0.08f * Time.deltaTime, 0f, maxEngineWear);
 
             if (automaticTransmission && shiftCooldown <= 0f)
             {
