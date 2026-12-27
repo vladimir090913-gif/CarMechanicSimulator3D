@@ -52,6 +52,18 @@ namespace CarMechanicSimulator3D.Simulation
                         break;
                 }
             }
+
+            if (car != null)
+            {
+                foreach (VehiclePartCondition part in parts)
+                {
+                    if (part != null && part.Type == VehiclePartCondition.PartType.Brakes)
+                    {
+                        car.SetBrakeHealth(part.Condition / 100f);
+                        break;
+                    }
+                }
+            }
         }
 
         public void RepairAll()
