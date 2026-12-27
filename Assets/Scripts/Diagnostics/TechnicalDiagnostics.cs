@@ -9,6 +9,12 @@ namespace CarMechanicSimulator3D.Diagnostics
         [SerializeField] private DrivetrainSimulator drivetrain;
         [SerializeField] private VehiclePartCondition[] parts;
 
+        public void Configure(DrivetrainSimulator simulator, VehiclePartCondition[] vehicleParts)
+        {
+            drivetrain = simulator;
+            parts = vehicleParts;
+        }
+
         public string CreateReport()
         {
             var report = new StringBuilder();
