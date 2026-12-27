@@ -23,6 +23,9 @@ namespace CarMechanicSimulator3D.Bootstrap
         [ContextMenu("Build Demo Scene")]
         public void BuildDemo()
         {
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            Time.fixedDeltaTime = 0.02f;
             if (createDemoEnvironment) CreateEnvironment();
             GameObject car = CreateCar();
             Camera gameCamera = CreateCamera(car.transform);
@@ -85,6 +88,8 @@ namespace CarMechanicSimulator3D.Bootstrap
             body.mass = 1250f;
             body.drag = 0.025f;
             body.angularDrag = 0.6f;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             body.centerOfMass = new Vector3(0f, -0.35f, 0f);
             List<Renderer> bodyRenderers = new List<Renderer>();
 
