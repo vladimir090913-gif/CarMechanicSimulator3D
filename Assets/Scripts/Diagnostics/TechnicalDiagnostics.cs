@@ -7,6 +7,7 @@ namespace CarMechanicSimulator3D.Diagnostics
     public class TechnicalDiagnostics : MonoBehaviour
     {
         [SerializeField] private DrivetrainSimulator drivetrain;
+        [SerializeField] private VehiclePartCondition[] parts;
 
         public string CreateReport()
         {
@@ -23,6 +24,19 @@ namespace CarMechanicSimulator3D.Diagnostics
 
             report.AppendLine(drivetrain.GetDrivetrainStatus());
             report.AppendLine();
+
+            if (parts != null && parts.Length > 0)
+            {
+                report.AppendLine("СОСТОЯНИЕ УЗЛОВ:");
+                foreach (VehiclePartCondition part in parts)
+                {
+                    if (part == null) continue;
+                    report.AppendLine(part.GetStatus());
+                    if (part.NeedsService)
+                        report.AppendLine("  -> Рекомендуется ремонт или замена.");
+                }
+                report.AppendLine();
+            }
 
             if (drivetrain.EngineWear >= 70f)
                 report.AppendLine("ВНИМАНИЕ: сильный износ двигателя. Рекомендуется обслуживание.");
