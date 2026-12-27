@@ -27,6 +27,7 @@ namespace CarMechanicSimulator3D.Vehicle
         private bool handbrake;
 
         public float SpeedKmh => GetComponent<Rigidbody>().velocity.magnitude * 3.6f;
+        public float ThrottleInput => throttle;
 
         public void SetThrottle(float value) => throttle = Mathf.Clamp01(value);
         public void SetSteering(float value) => steering = Mathf.Clamp(value, -1f, 1f);
