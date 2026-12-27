@@ -30,6 +30,7 @@ namespace CarMechanicSimulator3D.Vehicle
 
         public float SpeedKmh => GetComponent<Rigidbody>().velocity.magnitude * 3.6f;
         public float ThrottleInput => throttle;
+        public float BrakeInput => brake;
 
         public void ConfigureDrivetrain(DrivetrainSimulator simulator) => drivetrain = simulator;
 
