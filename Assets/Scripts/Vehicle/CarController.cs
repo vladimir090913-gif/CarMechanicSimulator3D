@@ -1,4 +1,5 @@
 using UnityEngine;
+using CarMechanicSimulator3D.Simulation;
 
 namespace CarMechanicSimulator3D.Vehicle
 {
@@ -25,9 +26,12 @@ namespace CarMechanicSimulator3D.Vehicle
         private float steering;
         private float brake;
         private bool handbrake;
+        private DrivetrainSimulator drivetrain;
 
         public float SpeedKmh => GetComponent<Rigidbody>().velocity.magnitude * 3.6f;
         public float ThrottleInput => throttle;
+
+        public void ConfigureDrivetrain(DrivetrainSimulator simulator) => drivetrain = simulator;
 
         public void SetThrottle(float value) => throttle = Mathf.Clamp01(value);
         public void SetSteering(float value) => steering = Mathf.Clamp(value, -1f, 1f);
@@ -42,7 +46,8 @@ namespace CarMechanicSimulator3D.Vehicle
             frontLeft.steerAngle = steering * maxSteerAngle;
             frontRight.steerAngle = steering * maxSteerAngle;
 
-            float torque = throttle * motorTorque;
+            float gearMultiplier = drivetrain == null ? 1f : drivetrain.DriveTorqueMultiplier;
+            float torque = throttle * motorTorque * gearMultiplier;
             rearLeft.motorTorque = torque;
             rearRight.motorTorque = torque;
 
