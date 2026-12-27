@@ -106,16 +106,18 @@ namespace CarMechanicSimulator3D.UI
                     button.gameObject.name = "Part " + i;
                     Text label = button.GetComponentInChildren<Text>();
                     label.alignment = TextAnchor.MiddleLeft;
-                    label.text = part.name + " — " + part.Condition.ToString("0") + "%";
+                    label.text = part.name + " — " + part.Condition.ToString("0") + "%" + (part.IsInstalled ? "" : " [СНЯТА]");
                 }
             }
 
-            MakeButton(window.transform, "ПОЧИНИТЬ", new Vector2(-190f, -345f),
-                new Vector2(250f, 65f), RepairSelected);
-            MakeButton(window.transform, "ЗАМЕНИТЬ", new Vector2(90f, -345f),
-                new Vector2(250f, 65f), ReplaceSelected);
-            MakeButton(window.transform, "ЗАПРАВИТЬ", new Vector2(330f, -345f),
-                new Vector2(190f, 65f), RefuelVehicle);
+            MakeButton(window.transform, "СНЯТЬ", new Vector2(-325f, -345f),
+                new Vector2(190f, 65f), RemoveSelected);
+            MakeButton(window.transform, "ПОЧИНИТЬ", new Vector2(-105f, -345f),
+                new Vector2(190f, 65f), RepairSelected);
+            MakeButton(window.transform, "УСТАНОВИТЬ", new Vector2(115f, -345f),
+                new Vector2(190f, 65f), ReplaceSelected);
+            MakeButton(window.transform, "ЗАПРАВИТЬ", new Vector2(335f, -345f),
+                new Vector2(170f, 65f), RefuelVehicle);
             MakeButton(window.transform, "ЗАКРЫТЬ", new Vector2(355f, 385f),
                 new Vector2(150f, 55f), () => window.SetActive(false));
             window.SetActive(false);
@@ -144,6 +146,11 @@ namespace CarMechanicSimulator3D.UI
         private void RepairSelected()
         {
             if (!CanService() || selected == null) return;
+            if (!selected.IsInstalled)
+            {
+                selectedText.text = "Компонент снят. Сначала установите его.";
+                return;
+            }
             int missing = Mathf.CeilToInt(100f - selected.Condition);
             int cost = Mathf.CeilToInt(missing * 3f);
             if (missing <= 0) { selectedText.text = "Деталь уже исправна."; return; }
@@ -168,6 +175,25 @@ namespace CarMechanicSimulator3D.UI
             selected.Replace();
             SaveCredits();
             Refresh();
+        }
+
+        private void RemoveSelected()
+        {
+            if (!CanService() || selected == null) return;
+            if (workshop == null || !workshop.IsLifted)
+            {
+                selectedText.text = "Для снятия детали поднимите автомобиль на подъёмнике.";
+                return;
+            }
+            if (!selected.IsInstalled)
+            {
+                selectedText.text = "Этот компонент уже снят.";
+                return;
+            }
+            selected.Remove();
+            SaveCredits();
+            Refresh();
+            selectedText.text = selected.name + " снята. Установите исправную деталь, чтобы восстановить систему.";
         }
 
         private bool CanService()
@@ -210,9 +236,9 @@ namespace CarMechanicSimulator3D.UI
             if (balanceText != null) balanceText.text = "БАЛАНС: " + credits + " CR" +
                 (drivetrain == null ? "" : " | ТОПЛИВО: " + drivetrain.FuelLiters.ToString("0.0") + " л");
             if (selectedText != null && selected != null)
-                selectedText.text = selected.GetStatus() + "\nРемонт: " +
-                    Mathf.CeilToInt((100f - selected.Condition) * 3f) + " CR | Замена: " +
-                    (250 + Mathf.CeilToInt((100f - selected.Condition) * 8f)) + " CR";
+                selectedText.text = selected.GetStatus() + "\n" +
+                    (selected.IsInstalled ? "Ремонт: " + Mathf.CeilToInt((100f - selected.Condition) * 3f) + " CR" : "Компонент снят — требуется установка") +
+                    " | Установка/замена: " + (250 + Mathf.CeilToInt((100f - selected.Condition) * 8f)) + " CR";
             if (window != null && parts != null)
             {
                 Transform list = window.transform.Find("Parts List");
@@ -224,7 +250,7 @@ namespace CarMechanicSimulator3D.UI
                         if (item != null && parts[i] != null)
                         {
                             Text label = item.GetComponentInChildren<Text>();
-                            if (label != null) label.text = parts[i].name + " — " + parts[i].Condition.ToString("0") + "%";
+                            if (label != null) label.text = parts[i].name + " — " + parts[i].Condition.ToString("0") + "%" + (parts[i].IsInstalled ? "" : " [СНЯТА]");
                         }
                     }
                 }
