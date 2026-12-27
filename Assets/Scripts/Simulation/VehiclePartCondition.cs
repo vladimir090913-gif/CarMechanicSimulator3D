@@ -38,6 +38,44 @@ namespace CarMechanicSimulator3D.Simulation
 
         public void SaveState() => PlayerPrefs.SetFloat(SaveKey, condition);
 
+        public string GetTechnicalDescription()
+        {
+            switch (partType)
+            {
+                case PartType.Engine: return "Преобразует энергию топлива в механическую мощность.";
+                case PartType.Clutch: return "Плавно соединяет двигатель с коробкой передач.";
+                case PartType.Gearbox: return "Меняет передаточное отношение и тягу на колёсах.";
+                case PartType.Brakes: return "Создаёт тормозное усилие для остановки автомобиля.";
+                case PartType.Suspension: return "Удерживает контакт колёс с дорогой и стабилизирует кузов.";
+                case PartType.Cooling: return "Отводит тепло и защищает двигатель от перегрева.";
+                case PartType.Lubrication: return "Снижает трение и износ движущихся деталей.";
+                case PartType.FuelSystem: return "Подаёт топливо к двигателю.";
+                case PartType.Exhaust: return "Отводит выхлопные газы от двигателя.";
+                default: return "Узел автомобиля.";
+            }
+        }
+
+        public string GetFailureSymptoms()
+        {
+            if (condition > 75f) return "Симптомы: узел работает в нормальном диапазоне.";
+            if (condition > 35f)
+            {
+                switch (partType)
+                {
+                    case PartType.Engine: return "Возможны потеря мощности и нестабильная работа.";
+                    case PartType.Clutch: return "Возможна пробуксовка и ухудшение передачи тяги.";
+                    case PartType.Gearbox: return "Возможны задержки и ухудшение переключения.";
+                    case PartType.Brakes: return "Тормозной путь может увеличиться.";
+                    case PartType.Suspension: return "Возможны ухудшение устойчивости и сцепления.";
+                    case PartType.Cooling: return "Температура двигателя может повышаться.";
+                    case PartType.Lubrication: return "Растёт риск повышенного трения и перегрева.";
+                    case PartType.FuelSystem: return "Возможны перебои подачи топлива.";
+                    case PartType.Exhaust: return "Возможны повышенный шум и сопротивление выхлопа.";
+                }
+            }
+            return "Симптомы: критическое состояние. Рекомендуется немедленный ремонт или замена.";
+        }
+
         public string GetStatus()
         {
             string state = condition > 75f ? "исправна" : condition > 35f ? "изношена" : "требует ремонта";
