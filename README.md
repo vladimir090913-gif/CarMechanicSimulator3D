@@ -10,6 +10,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Manual transmission with reverse, neutral and six forward ratios.
 - Automatic transmission with basic upshift/downshift logic.
 - Engine RPM, speed, selected gear, temperature and fuel dashboard with overheating and low-fuel warnings.
+- Engine start/stop control; the engine shuts down when fuel is exhausted.
 - 55-litre fuel tank with consumption based on engine load, persistent fuel level and paid refuelling in the workshop.
 - Clutch pedal input; shifting without using the clutch increases wear.
 - Gear ratio, engine condition, clutch wear, gearbox wear and component health affect delivered wheel torque.
