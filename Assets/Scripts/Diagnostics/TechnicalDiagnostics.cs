@@ -15,6 +15,62 @@ namespace CarMechanicSimulator3D.Diagnostics
             parts = vehicleParts;
         }
 
+        private void AppendWheelReport(StringBuilder report)
+        {
+            if (parts == null) return;
+
+            string[] wheelNames = { "ПЕРЕДНЕЕ ЛЕВОЕ", "ПЕРЕДНЕЕ ПРАВОЕ", "ЗАДНЕЕ ЛЕВОЕ", "ЗАДНЕЕ ПРАВОЕ" };
+            float[,] sums = new float[4, 3];
+            int[,] counts = new int[4, 3];
+
+            foreach (VehiclePartCondition part in parts)
+            {
+                if (part == null) continue;
+                int wheel = GetWheelIndex(part.name);
+                if (wheel < 0) continue;
+
+                int category = part.Type == VehiclePartCondition.PartType.Tires ? 0 :
+                    part.Type == VehiclePartCondition.PartType.Brakes ? 1 :
+                    part.Type == VehiclePartCondition.PartType.Suspension ? 2 : -1;
+                if (category < 0) continue;
+
+                sums[wheel, category] += part.IsInstalled ? part.Condition : 0f;
+                counts[wheel, category]++;
+            }
+
+            report.AppendLine("ПОКОЛЁСНАЯ ДИАГНОСТИКА:");
+            for (int wheel = 0; wheel < 4; wheel++)
+            {
+                report.Append(wheelNames[wheel]).Append(": ");
+                string[] labels = { "шина", "тормоза", "подвеска" };
+                for (int category = 0; category < 3; category++)
+                {
+                    if (category > 0) report.Append(" | ");
+                    if (counts[wheel, category] == 0)
+                    {
+                        report.Append(labels[category]).Append(": нет данных");
+                        continue;
+                    }
+
+                    float condition = sums[wheel, category] / counts[wheel, category];
+                    report.Append(labels[category]).Append(": ").Append(condition.ToString("0")).Append("%");
+                    if (condition <= 35f) report.Append(" [КРИТИЧНО]");
+                    else if (condition <= 65f) report.Append(" [ИЗНОС]");
+                }
+                report.AppendLine();
+            }
+            report.AppendLine();
+        }
+
+        private static int GetWheelIndex(string partName)
+        {
+            if (string.IsNullOrEmpty(partName)) return -1;
+            int separator = partName.LastIndexOf(' ');
+            if (separator < 0 || separator >= partName.Length - 1) return -1;
+            if (!int.TryParse(partName.Substring(separator + 1), out int wheelNumber)) return -1;
+            return wheelNumber >= 1 && wheelNumber <= 4 ? wheelNumber - 1 : -1;
+        }
+
         public string CreateReport()
         {
             var report = new StringBuilder();
@@ -60,6 +116,7 @@ namespace CarMechanicSimulator3D.Diagnostics
                     }
                 }
                 report.AppendLine();
+                AppendWheelReport(report);
             }
 
             if (drivetrain.EngineWear >= 70f)
