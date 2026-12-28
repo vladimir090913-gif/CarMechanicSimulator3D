@@ -80,7 +80,9 @@ namespace CarMechanicSimulator3D.Vehicle
 
             float speedSteeringFactor = Mathf.InverseLerp(0f, 150f, SpeedKmh);
             float steeringAtSpeed = Mathf.Lerp(1f, 0.48f, speedSteeringFactor);
-            float suspensionSteering = 0.55f + Mathf.Min(1f, suspensionHealth) * 0.45f + Mathf.Max(0f, suspensionHealth - 1f) * 0.25f;
+            float frontSuspensionHealth = (suspensionHealthByWheel[0] + suspensionHealthByWheel[1]) * 0.5f;
+            float suspensionSteering = 0.55f + Mathf.Min(1f, frontSuspensionHealth) * 0.45f +
+                Mathf.Max(0f, frontSuspensionHealth - 1f) * 0.25f;
             frontLeft.steerAngle = steering * maxSteerAngle * steeringAtSpeed * suspensionSteering;
             frontRight.steerAngle = steering * maxSteerAngle * steeringAtSpeed * suspensionSteering;
             SetGrip(frontLeft, suspensionHealthByWheel[0] * tireHealthByWheel[0]);
