@@ -22,11 +22,11 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Separate test area and workshop service bay.
 - Hydraulic lift control; workshop transfer and lifting are blocked while the car is moving, with status feedback on the HUD.
 - Technical inspection mode: hide exterior body and wheel visuals and reveal engine components.
-- Visible engine, clutch, gearbox, driveshaft, differential, radiator, oil, fuel, battery, four brake assemblies and four suspension assemblies; animated pistons, crankshaft, driveshaft and drive pulley.
+- Visible engine, clutch, gearbox, driveshaft, differential, radiator, oil, fuel, battery, four tire assemblies, four brake assemblies and four suspension assemblies; animated pistons, crankshaft, driveshaft and drive pulley.
 - Tap individual visible mechanical, brake, suspension and electrical parts to inspect condition, symptoms and a condition-based written behavior analysis with driving recommendations; route repairs through the paid workshop service menu.
 - Scrollable workshop parts list supports the expanded component catalogue.
 - Battery condition can prevent engine starting when it becomes critically low.
-- Four brake discs/calipers and four suspension struts/control arms have individual condition values and contribute to vehicle handling/braking.
+- Four brake discs/calipers, four suspension struts/control arms and four individual tires have separate condition values. Tire wear accumulates at speed and during cornering; worn or removed tires reduce available grip and make handling less stable.
 - Service menu with repair, removal, installation/replacement actions, credits, paid refuelling and lift requirement for component removal/installation.
 - Removed components are visibly hidden in technical view and disable or weaken their related vehicle systems; missing critical engine/fuel parts stop the engine, while missing brakes or suspension remove their corresponding performance.
 - Repair contracts: accept an order for the most worn component, restore it to at least 95% condition and claim a credit reward. Active contract progress is saved.
