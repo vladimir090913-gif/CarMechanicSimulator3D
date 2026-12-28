@@ -85,6 +85,20 @@ namespace CarMechanicSimulator3D.Diagnostics
             }
 
             report.AppendLine(drivetrain.GetDrivetrainStatus());
+            CarController diagnosticCar = GetComponent<CarController>();
+            if (diagnosticCar == null) diagnosticCar = FindFirstObjectByType<CarController>();
+            if (diagnosticCar != null)
+            {
+                report.AppendLine("ТОРМОЗНАЯ СИСТЕМА:");
+                report.AppendLine("Максимальная температура дисков: " +
+                    diagnosticCar.MaximumBrakeTemperature.ToString("0") + " °C");
+                report.AppendLine("Текущая потеря эффективности от перегрева: " +
+                    diagnosticCar.MaximumBrakeFadePercent.ToString("0") + "%");
+                if (diagnosticCar.MaximumBrakeFadePercent >= 45f)
+                    report.AppendLine("КРИТИЧНО: тормоза перегреты. Снизьте скорость и дайте дискам остыть.");
+                else if (diagnosticCar.MaximumBrakeFadePercent >= 15f)
+                    report.AppendLine("ВНИМАНИЕ: тормозная эффективность снижена из-за нагрева.");
+            }
             if (drivetrain.ClutchHealth <= 0.35f || drivetrain.ClutchSlipPercent >= 35f)
                 report.AppendLine("НЕИСПРАВНОСТЬ СЦЕПЛЕНИЯ: заметная пробуксовка, тяга теряется. Избегайте резкого разгона.");
             if (drivetrain.GearboxHealth <= 0.18f)
