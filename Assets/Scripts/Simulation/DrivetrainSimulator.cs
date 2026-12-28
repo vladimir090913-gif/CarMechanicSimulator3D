@@ -386,7 +386,8 @@ namespace CarMechanicSimulator3D.Simulation
         public string GetDrivetrainStatus()
         {
             return $"Двигатель: {(engineRunning ? "работает" : "выключен")}, {EngineRpm:0} об/мин, температура {EngineTemperature:0}°C, ресурс {100f - EngineWear:0.0}%\n" +
-                   $"Аккумулятор: {electricalPartHealth * 100f:0}%\n" +
+                   $"Аккумулятор: {electricalPartHealth * 100f:0}% | топливная система: {fuelPartHealth * 100f:0}%\n" +
+                   $"Смазка: {lubricationPartHealth * 100f:0}% | выхлоп: {exhaustPartHealth * 100f:0}%\n" +
                    $"Сцепление: износ {ClutchWear:0.0}%\n" +
                    $"КПП: износ {GearboxWear:0.0}%\n" +
                    $"Топливо: {FuelLiters:0.0} / {fuelCapacity:0.0} л\n" +
