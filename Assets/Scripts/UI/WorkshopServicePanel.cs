@@ -110,14 +110,16 @@ namespace CarMechanicSimulator3D.UI
                 }
             }
 
-            MakeButton(window.transform, "СНЯТЬ", new Vector2(-325f, -345f),
-                new Vector2(190f, 65f), RemoveSelected);
-            MakeButton(window.transform, "ПОЧИНИТЬ", new Vector2(-105f, -345f),
-                new Vector2(190f, 65f), RepairSelected);
-            MakeButton(window.transform, "УСТАНОВИТЬ", new Vector2(115f, -345f),
-                new Vector2(190f, 65f), ReplaceSelected);
-            MakeButton(window.transform, "ЗАПРАВИТЬ", new Vector2(335f, -345f),
-                new Vector2(170f, 65f), RefuelVehicle);
+            MakeButton(window.transform, "СНЯТЬ", new Vector2(-355f, -345f),
+                new Vector2(150f, 65f), RemoveSelected);
+            MakeButton(window.transform, "ПОЧИНИТЬ", new Vector2(-180f, -345f),
+                new Vector2(160f, 65f), RepairSelected);
+            MakeButton(window.transform, "УСТАНОВИТЬ", new Vector2(-5f, -345f),
+                new Vector2(160f, 65f), ReplaceSelected);
+            MakeButton(window.transform, "УЛУЧШИТЬ", new Vector2(170f, -345f),
+                new Vector2(160f, 65f), UpgradeSelected);
+            MakeButton(window.transform, "ЗАПРАВИТЬ", new Vector2(355f, -345f),
+                new Vector2(150f, 65f), RefuelVehicle);
             MakeButton(window.transform, "ЗАКРЫТЬ", new Vector2(355f, 385f),
                 new Vector2(150f, 55f), () => window.SetActive(false));
             window.SetActive(false);
@@ -175,6 +177,39 @@ namespace CarMechanicSimulator3D.UI
             selected.Replace();
             SaveCredits();
             Refresh();
+        }
+
+        private void UpgradeSelected()
+        {
+            if (!CanService() || selected == null) return;
+            if (workshop == null || !workshop.IsLifted)
+            {
+                selectedText.text = "Для установки улучшенного компонента поднимите автомобиль на подъёмнике.";
+                return;
+            }
+            if (!selected.IsInstalled)
+            {
+                selectedText.text = "Сначала установите компонент.";
+                return;
+            }
+            int nextQuality = selected.QualityLevel + 1;
+            if (nextQuality > 2)
+            {
+                selectedText.text = "Установлен максимальный уровень качества: " + selected.QualityName + ".";
+                return;
+            }
+            int cost = nextQuality == 1 ? 450 : 900;
+            if (credits < cost)
+            {
+                selectedText.text = "Недостаточно средств. Нужно " + cost + " CR.";
+                return;
+            }
+            credits -= cost;
+            selected.SetQualityLevel(nextQuality);
+            SaveCredits();
+            Refresh();
+            selectedText.text = selected.name + ": установлен компонент " + selected.QualityName +
+                ". Эффективность узла повышена, ресурс зависит от выбранного типа.";
         }
 
         private void RemoveSelected()
@@ -236,7 +271,7 @@ namespace CarMechanicSimulator3D.UI
             if (balanceText != null) balanceText.text = "БАЛАНС: " + credits + " CR" +
                 (drivetrain == null ? "" : " | ТОПЛИВО: " + drivetrain.FuelLiters.ToString("0.0") + " л");
             if (selectedText != null && selected != null)
-                selectedText.text = selected.GetStatus() + "\n" +
+                selectedText.text = selected.GetStatus() + "\nКачество: " + selected.QualityName + "\n" +
                     (selected.IsInstalled ? "Ремонт: " + Mathf.CeilToInt((100f - selected.Condition) * 3f) + " CR" : "Компонент снят — требуется установка") +
                     " | Установка/замена: " + (250 + Mathf.CeilToInt((100f - selected.Condition) * 8f)) + " CR";
             if (window != null && parts != null)
