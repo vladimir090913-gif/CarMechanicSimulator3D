@@ -24,6 +24,7 @@ namespace CarMechanicSimulator3D.Simulation
         public bool NeedsService => !IsInstalled || condition <= 35f;
         private Renderer[] cachedRenderers;
         private Collider[] cachedColliders;
+        private bool technicalViewVisible;
         private string SaveKey => "CMS3D_Part_" + gameObject.name;
 
         public void Configure(PartType type, float initialCondition = 100f)
@@ -77,14 +78,21 @@ namespace CarMechanicSimulator3D.Simulation
             Replace();
         }
 
+        public void SetTechnicalViewVisible(bool visible)
+        {
+            technicalViewVisible = visible;
+            ApplyInstalledVisuals();
+        }
+
         private void ApplyInstalledVisuals()
         {
+            bool visible = IsInstalled && technicalViewVisible;
             if (cachedRenderers != null)
                 foreach (Renderer item in cachedRenderers)
-                    if (item != null) item.enabled = IsInstalled;
+                    if (item != null) item.enabled = visible;
             if (cachedColliders != null)
                 foreach (Collider item in cachedColliders)
-                    if (item != null) item.enabled = IsInstalled;
+                    if (item != null) item.enabled = visible;
         }
 
         public void SaveState()
