@@ -48,6 +48,10 @@ namespace CarMechanicSimulator3D.Simulation
         public int CurrentGear => gearIndex - 1;
         public float ClutchPedal => clutchPedal;
         public float EngineHealth => 1f - Mathf.Clamp01(EngineWear / Mathf.Max(1f, maxEngineWear));
+        public float EngineWearPercent => Mathf.Clamp01(EngineWear / Mathf.Max(1f, maxEngineWear)) * 100f;
+        public bool IsOverheating => EngineTemperature >= 100f;
+        public string EngineTemperatureStatus => EngineTemperature >= overheatLimit ? "ПЕРЕГРЕВ — двигатель остановлен" : EngineTemperature >= 110f ? "КРИТИЧЕСКАЯ ТЕМПЕРАТУРА" : EngineTemperature >= 100f ? "ПОВЫШЕННАЯ ТЕМПЕРАТУРА" : EngineTemperature >= 90f ? "рабочая температура высокая" : "температура в норме";
+        private float EffectiveRedlineRpm => redlineRpm * Mathf.Lerp(0.62f, 1f, EngineHealth);
         public float FuelSystemHealth => fuelPartHealth;
         public float LubricationHealth => lubricationPartHealth;
         public float ExhaustHealth => exhaustPartHealth;
@@ -81,6 +85,7 @@ namespace CarMechanicSimulator3D.Simulation
                 return selected / firstGear * enginePowerMultiplier * engineHealth * clutchHealth * gearboxHealth *
                     enginePartHealth * gearboxPartHealth * clutchPartHealth * (1f - ClutchSlipPercent / 100f) *
                     fuelPartHealth * Mathf.Lerp(0.72f, 1f, exhaustPartHealth) *
+                    Mathf.Lerp(1f, 0.55f, Mathf.InverseLerp(100f, overheatLimit, EngineTemperature)) *
                     (1f - clutchPedal) * revLimiter;
             }
         }
@@ -214,6 +219,7 @@ namespace CarMechanicSimulator3D.Simulation
             if (running && electricalPartHealth <= 0.1f) return;
             if (running && fuelPartHealth <= 0.05f) return;
             if (running && lubricationPartHealth <= 0.05f) return;
+            if (running && EngineHealth <= 0.03f) return;
             if (running && EngineTemperature >= overheatLimit) return;
 
             engineRunning = running;
@@ -329,20 +335,23 @@ namespace CarMechanicSimulator3D.Simulation
             float ratio = gearRatios == null || gearRatios.Length == 0 ? 0f :
                 Mathf.Abs(gearRatios[Mathf.Clamp(gearIndex, 0, gearRatios.Length - 1)] * finalDrive);
             float coupledRpm = Mathf.Max(idleRpm, Mathf.Abs(vehicleSpeedKmh) * ratio * 7.4f);
-            float freeRpm = Mathf.Lerp(idleRpm, redlineRpm, throttle);
+            float effectiveIdleRpm = Mathf.Lerp(idleRpm * 0.82f, idleRpm, EngineHealth);
+            float effectiveRedline = EffectiveRedlineRpm;
+            float freeRpm = Mathf.Lerp(effectiveIdleRpm, effectiveRedline, throttle);
             float clutchCoupling = (1f - clutchPedal) * Mathf.Lerp(0.25f, 1f, clutchPartHealth);
             float coupling = gearIndex == 1 ? 0f : clutchCoupling;
             float fuelDelivery = Mathf.Lerp(0.45f, 1f, fuelPartHealth);
             float targetRpm = Mathf.Lerp(freeRpm * fuelDelivery, coupledRpm, coupling);
-            EngineRpm = Mathf.Clamp(Mathf.Lerp(EngineRpm <= 0f ? idleRpm : EngineRpm,
-                targetRpm, Time.deltaTime * 4f), idleRpm, redlineRpm);
+            EngineRpm = Mathf.Clamp(Mathf.Lerp(EngineRpm <= 0f ? effectiveIdleRpm : EngineRpm,
+                targetRpm, Time.deltaTime * 4f), effectiveIdleRpm, effectiveRedline);
 
             float rpmLoad = Mathf.InverseLerp(idleRpm, redlineRpm, EngineRpm);
             float fuelUse = (0.0002f + throttle * fuelConsumptionAtLoad * fuelConsumptionMultiplier *
                 (0.35f + rpmLoad) * Mathf.Lerp(1.35f, 1f, fuelPartHealth)) * Time.deltaTime;
             FuelLiters = Mathf.Max(0f, FuelLiters - fuelUse);
 
-            float targetTemperature = 70f + rpmLoad * 35f +
+            float engineLoadHeat = throttle * 12f + rpmLoad * 35f;
+            float targetTemperature = 70f + engineLoadHeat +
                 (1f - coolingPartHealth) * 45f + (1f - lubricationPartHealth) * 35f;
             float temperatureRate = targetTemperature > EngineTemperature ? 0.018f : 0.045f;
             EngineTemperature = Mathf.Lerp(EngineTemperature, targetTemperature, Time.deltaTime * temperatureRate);
@@ -375,9 +384,21 @@ namespace CarMechanicSimulator3D.Simulation
                 return;
             }
 
-            if (EngineTemperature > 110f)
+            if (EngineTemperature > 100f)
+            {
+                float overheatingDamage = Mathf.InverseLerp(100f, overheatLimit, EngineTemperature);
                 EngineWear = Mathf.Clamp(EngineWear +
-                    (EngineTemperature - 110f) * 0.0015f * Time.deltaTime, 0f, maxEngineWear);
+                    (EngineTemperature - 100f) * 0.0035f * (1f + overheatingDamage * 2f) * Time.deltaTime,
+                    0f, maxEngineWear);
+            }
+
+            if (EngineHealth <= 0.03f)
+            {
+                engineRunning = false;
+                throttle = 0f;
+                SaveState();
+                return;
+            }
 
             if (EngineTemperature >= overheatLimit)
             {
@@ -402,7 +423,8 @@ namespace CarMechanicSimulator3D.Simulation
 
         public string GetDrivetrainStatus()
         {
-            return $"Двигатель: {(engineRunning ? "работает" : "выключен")}, {EngineRpm:0} об/мин, температура {EngineTemperature:0}°C, ресурс {100f - EngineWear:0.0}%\n" +
+            return $"Двигатель: {(engineRunning ? "работает" : "выключен")}, {EngineRpm:0} об/мин, предел {EffectiveRedlineRpm:0} об/мин, ресурс {100f - EngineWear:0.0}%\n" +
+                   $"Температура: {EngineTemperature:0}°C — {EngineTemperatureStatus}\n" +
                    $"Аккумулятор: {electricalPartHealth * 100f:0}% | топливная система: {fuelPartHealth * 100f:0}%\n" +
                    $"Смазка: {lubricationPartHealth * 100f:0}% | выхлоп: {exhaustPartHealth * 100f:0}%\n" +
                    $"Сцепление: износ {ClutchWear:0.0}% | пробуксовка {ClutchSlipPercent:0}%\n" +
