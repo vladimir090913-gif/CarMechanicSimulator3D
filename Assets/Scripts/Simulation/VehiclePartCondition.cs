@@ -11,7 +11,7 @@ namespace CarMechanicSimulator3D.Simulation
 
         [SerializeField] private PartType partType;
         [SerializeField, Range(0f, 100f)] private float condition = 100f;
-        [SerializeField, Min(0f)] private float wearPerSecond = 0.02f;
+        [SerializeField, Min(0f)] private float wearPerSecond = 0.08f;
 
         public PartType Type => partType;
         public float Condition => condition;
