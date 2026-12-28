@@ -112,9 +112,13 @@ namespace CarMechanicSimulator3D.Diagnostics
             if (!drivetrain.EngineRunning && drivetrain.FuelPercent > 10f)
                 report.AppendLine("Если топлива достаточно, проверьте аккумулятор и электрическую систему.");
             if (drivetrain.EngineTemperature >= 110f)
-                report.AppendLine("КРИТИЧЕСКАЯ ТЕМПЕРАТУРА: остановите двигатель и проверьте систему охлаждения.");
+                report.AppendLine("КРИТИЧЕСКАЯ ТЕМПЕРАТУРА: остановите двигатель. Перегрев ускоренно повреждает мотор; проверьте охлаждение и смазку.");
             else if (drivetrain.EngineTemperature >= 100f)
-                report.AppendLine("Температура повышена: проверьте радиатор и систему охлаждения.");
+                report.AppendLine("ПЕРЕГРЕВ НАЧАЛСЯ: снизьте нагрузку, остановитесь и дайте мотору остыть.");
+            if (drivetrain.EngineHealth <= 0.25f)
+                report.AppendLine("КРИТИЧЕСКИЙ ИЗНОС ДВИГАТЕЛЯ: снижены мощность и допустимые обороты; возможна остановка.");
+            else if (drivetrain.EngineHealth <= 0.6f)
+                report.AppendLine("ИЗНОС ДВИГАТЕЛЯ: мощность и максимальные обороты ограничены.");
             report.AppendLine();
 
             if (parts != null && parts.Length > 0)
