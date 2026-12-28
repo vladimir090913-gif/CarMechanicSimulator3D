@@ -119,6 +119,14 @@ namespace CarMechanicSimulator3D.Diagnostics
                 report.AppendLine("КРИТИЧНО: выхлопная система сильно ограничивает мощность.");
             else if (drivetrain.ExhaustHealth <= 0.65f)
                 report.AppendLine("ВНИМАНИЕ: сопротивление выхлопа снижает отдачу двигателя.");
+            if (drivetrain.CoolingHealth <= 0.35f)
+                report.AppendLine("КРИТИЧНО: система охлаждения почти не отводит тепло. Двигатель может заглохнуть от перегрева.");
+            else if (drivetrain.CoolingHealth <= 0.65f)
+                report.AppendLine("ВНИМАНИЕ: запас охлаждения снижен. Избегайте длительной высокой нагрузки.");
+            if (drivetrain.ElectricalHealth <= 0.2f)
+                report.AppendLine("КРИТИЧНО: аккумулятор/электросистема не обеспечит надёжный запуск.");
+            else if (drivetrain.ElectricalHealth <= 0.5f)
+                report.AppendLine("ВНИМАНИЕ: электрический резерв снижен.");
             if (!drivetrain.EngineRunning)
                 report.AppendLine("ДВИГАТЕЛЬ ВЫКЛЮЧЕН: проверьте топливо и запустите двигатель.");
             if (drivetrain.FuelPercent <= 10f)
