@@ -363,7 +363,9 @@ namespace CarMechanicSimulator3D.Simulation
                    $"Сцепление: износ {ClutchWear:0.0}%\n" +
                    $"КПП: износ {GearboxWear:0.0}%\n" +
                    $"Топливо: {FuelLiters:0.0} / {fuelCapacity:0.0} л\n" +
-                   $"Двигатель: {EnginePresetName} | КПП: {GearboxPresetName}";
+                   $"Передача: {GearLabel} | режим: {(automaticTransmission ? "автомат" : "механика")}\n" +
+                   $"Комплектация: {EnginePresetName} / {GearboxPresetName}\n" +
+                   $"Отдача момента: {Mathf.Abs(DriveTorqueMultiplier) * 100f:0}%";
         }
     }
 }
