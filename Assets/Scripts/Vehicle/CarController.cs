@@ -110,8 +110,8 @@ namespace CarMechanicSimulator3D.Vehicle
         {
             WheelFrictionCurve forward = wheel.forwardFriction;
             WheelFrictionCurve sideways = wheel.sidewaysFriction;
-            forward.stiffness = Mathf.Clamp(0.55f + health * 0.45f, 0.55f, 1.15f);
-            sideways.stiffness = Mathf.Clamp(0.5f + health * 0.5f, 0.5f, 1.15f);
+            forward.stiffness = Mathf.Clamp(health, 0f, 1.15f);
+            sideways.stiffness = Mathf.Clamp(health, 0f, 1.15f);
             wheel.forwardFriction = forward;
             wheel.sidewaysFriction = sideways;
         }
