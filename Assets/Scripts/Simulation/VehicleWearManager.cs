@@ -94,6 +94,7 @@ namespace CarMechanicSimulator3D.Simulation
             float lubricationHealth = 1f;
             float fuelHealth = 1f;
             float electricalHealth = 1f;
+            float exhaustHealth = 1f;
 
             float[] brakeSums = new float[4];
             float[] suspensionSums = new float[4];
@@ -132,6 +133,9 @@ namespace CarMechanicSimulator3D.Simulation
                     case VehiclePartCondition.PartType.Electrical:
                         electricalHealth = Mathf.Min(electricalHealth, health);
                         break;
+                    case VehiclePartCondition.PartType.Exhaust:
+                        exhaustHealth = Mathf.Min(exhaustHealth, health);
+                        break;
                     case VehiclePartCondition.PartType.Brakes:
                     case VehiclePartCondition.PartType.Suspension:
                     case VehiclePartCondition.PartType.Tires:
@@ -166,7 +170,8 @@ namespace CarMechanicSimulator3D.Simulation
             if (drivetrain != null)
                 drivetrain.SetMechanicalHealth(
                     Mathf.Min(engineHealth, Mathf.Min(lubricationHealth, fuelHealth)),
-                    gearboxHealth, coolingHealth, clutchHealth, electricalHealth);
+                    gearboxHealth, coolingHealth, clutchHealth, electricalHealth,
+                    lubricationHealth, fuelHealth, exhaustHealth);
 
             if (car != null)
             {
