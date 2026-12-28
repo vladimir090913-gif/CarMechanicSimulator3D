@@ -14,16 +14,16 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Engine RPM, speed, selected gear, temperature and fuel dashboard with overheating and low-fuel warnings.
 - Engine start/stop control; the engine shuts down when fuel is exhausted.
 - 55-litre fuel tank with consumption based on engine load, persistent fuel level and paid refuelling in the workshop.
-- Clutch pedal input; shifting without using the clutch increases clutch and gearbox wear. Unsafe reverse/forward engagement while rolling is blocked, and over-revving downshifts are rejected with gearbox damage.
+- Clutch pedal input; shifting without using the clutch increases clutch and gearbox wear. Unsafe reverse/forward engagement while rolling is blocked, and over-revving downshifts are rejected while recording gearbox and clutch damage.
 - Gear ratio, engine condition, clutch wear, gearbox wear and component health affect delivered wheel torque. A rev limiter reduces torque near redline; critical overheating shuts the engine down.
 - Brake wear reduces braking force; suspension wear reduces steering response and tire grip.
 
 ### Workshop and service
 - Separate test area and workshop service bay.
-- Hydraulic lift control.
+- Hydraulic lift control; workshop transfer and lifting are blocked while the car is moving, with status feedback on the HUD.
 - Technical inspection mode: hide exterior body and wheel visuals and reveal engine components.
 - Visible engine, clutch, gearbox, driveshaft, differential, radiator, oil, fuel, battery, four brake assemblies and four suspension assemblies; animated pistons, crankshaft, driveshaft and drive pulley.
-- Tap individual visible mechanical, brake, suspension and electrical parts to inspect condition; route repairs through the paid workshop service menu.
+- Tap individual visible mechanical, brake, suspension and electrical parts to inspect condition, symptoms and a condition-based written behavior analysis with driving recommendations; route repairs through the paid workshop service menu.
 - Scrollable workshop parts list supports the expanded component catalogue.
 - Battery condition can prevent engine starting when it becomes critically low.
 - Four brake discs/calipers and four suspension struts/control arms have individual condition values and contribute to vehicle handling/braking.
