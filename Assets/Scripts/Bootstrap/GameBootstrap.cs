@@ -395,6 +395,11 @@ namespace CarMechanicSimulator3D.Bootstrap
             CreateActionButton(canvasObject.transform, "LIFT UP / DOWN", new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(400f, -145f), new Vector2(260f, 58f),
                 workshopMode.ToggleLift);
+            Text workshopStatusText = CreateText(canvasObject.transform, "Workshop Status",
+                "ТЕСТОВАЯ ПЛОЩАДКА", new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(400f, -185f), new Vector2(360f, 55f), 16);
+            WorkshopStatusIndicator workshopStatus = canvasObject.AddComponent<WorkshopStatusIndicator>();
+            workshopStatus.Configure(workshopMode, workshopStatusText);
             CreateActionButton(canvasObject.transform, "SERVICE / PARTS", new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(400f, -220f), new Vector2(260f, 58f),
                 servicePanel.Open);
