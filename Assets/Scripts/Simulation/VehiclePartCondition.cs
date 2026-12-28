@@ -16,6 +16,10 @@ namespace CarMechanicSimulator3D.Simulation
         public PartType Type => partType;
         public float Condition => condition;
         public int ReplacementCount { get; private set; }
+        public int QualityLevel { get; private set; }
+        public string QualityName => QualityLevel == 1 ? "SPORT" : QualityLevel == 2 ? "HEAVY DUTY" : "STANDARD";
+        public float PerformanceMultiplier => QualityLevel == 1 ? 1.12f : QualityLevel == 2 ? 1.05f : 1f;
+        private float DurabilityMultiplier => QualityLevel == 1 ? 0.85f : QualityLevel == 2 ? 1.35f : 1f;
         public bool IsInstalled { get; private set; } = true;
         public bool NeedsService => !IsInstalled || condition <= 35f;
         private Renderer[] cachedRenderers;
@@ -27,6 +31,7 @@ namespace CarMechanicSimulator3D.Simulation
             partType = type;
             condition = PlayerPrefs.GetFloat(SaveKey, Mathf.Clamp(initialCondition, 0f, 100f));
             ReplacementCount = PlayerPrefs.GetInt(SaveKey + "_Replacements", 0);
+            QualityLevel = Mathf.Clamp(PlayerPrefs.GetInt(SaveKey + "_Quality", 0), 0, 2);
             IsInstalled = PlayerPrefs.GetInt(SaveKey + "_Installed", 1) == 1;
             cachedRenderers = GetComponentsInChildren<Renderer>(true);
             cachedColliders = GetComponentsInChildren<Collider>(true);
@@ -36,12 +41,18 @@ namespace CarMechanicSimulator3D.Simulation
         public void ApplyStress(float stress)
         {
             if (!IsInstalled || stress <= 0f) return;
-            condition = Mathf.Clamp(condition - stress * wearPerSecond * Time.deltaTime, 0f, 100f);
+            condition = Mathf.Clamp(condition - stress * wearPerSecond / DurabilityMultiplier * Time.deltaTime, 0f, 100f);
         }
 
         public void Repair(float amount = 100f)
         {
             condition = Mathf.Clamp(condition + Mathf.Max(0f, amount), 0f, 100f);
+            SaveState();
+        }
+
+        public void SetQualityLevel(int level)
+        {
+            QualityLevel = Mathf.Clamp(level, 0, 2);
             SaveState();
         }
 
@@ -81,6 +92,7 @@ namespace CarMechanicSimulator3D.Simulation
             PlayerPrefs.SetFloat(SaveKey, condition);
             PlayerPrefs.SetInt(SaveKey + "_Replacements", ReplacementCount);
             PlayerPrefs.SetInt(SaveKey + "_Installed", IsInstalled ? 1 : 0);
+            PlayerPrefs.SetInt(SaveKey + "_Quality", QualityLevel);
         }
 
         public string GetTechnicalDescription()
@@ -182,7 +194,7 @@ namespace CarMechanicSimulator3D.Simulation
         {
             string state = !IsInstalled ? "снята" : condition > 75f ? "исправна" : condition > 35f ? "изношена" : "требует ремонта";
             string replacementInfo = ReplacementCount > 0 ? $"; заменена {ReplacementCount} раз" : string.Empty;
-            return $"{partType}: {condition:0}% — {state}{replacementInfo}";
+            return $"{partType}: {condition:0}% — {state} | {QualityName}{replacementInfo}";
         }
     }
 }
