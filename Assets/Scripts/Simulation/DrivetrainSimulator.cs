@@ -217,10 +217,10 @@ namespace CarMechanicSimulator3D.Simulation
         public void SetMechanicalHealth(float engineCondition, float gearboxCondition,
             float coolingCondition, float clutchCondition, float electricalCondition)
         {
-            enginePartHealth = Mathf.Clamp01(engineCondition);
-            gearboxPartHealth = Mathf.Clamp01(gearboxCondition);
-            coolingPartHealth = Mathf.Clamp01(coolingCondition);
-            clutchPartHealth = Mathf.Clamp01(clutchCondition);
+            enginePartHealth = Mathf.Clamp(engineCondition, 0f, 1.2f);
+            gearboxPartHealth = Mathf.Clamp(gearboxCondition, 0f, 1.2f);
+            coolingPartHealth = Mathf.Clamp(coolingCondition, 0f, 1.2f);
+            clutchPartHealth = Mathf.Clamp(clutchCondition, 0f, 1.2f);
             electricalPartHealth = Mathf.Clamp01(electricalCondition);
         }
 
