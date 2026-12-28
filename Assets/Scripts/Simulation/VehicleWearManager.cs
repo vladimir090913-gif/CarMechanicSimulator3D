@@ -46,11 +46,17 @@ namespace CarMechanicSimulator3D.Simulation
                 switch (part.Type)
                 {
                     case VehiclePartCondition.PartType.Engine:
-                        part.ApplyStress(rpmFactor * engineStressAtHighRpm);
+                    {
+                        float heatStress = drivetrain == null ? 0f : Mathf.InverseLerp(95f, 125f, drivetrain.EngineTemperature) * 2.4f;
+                        part.ApplyStress(rpmFactor * engineStressAtHighRpm + heatStress);
                         break;
+                    }
                     case VehiclePartCondition.PartType.Cooling:
-                        part.ApplyStress(rpmFactor * coolingStressAtHighRpm);
+                    {
+                        float heatStress = drivetrain == null ? 0f : Mathf.InverseLerp(90f, 120f, drivetrain.EngineTemperature) * 1.1f;
+                        part.ApplyStress(rpmFactor * coolingStressAtHighRpm + heatStress);
                         break;
+                    }
                     case VehiclePartCondition.PartType.Suspension:
                         part.ApplyStress(speedFactor * suspensionStressAtSpeed);
                         break;
