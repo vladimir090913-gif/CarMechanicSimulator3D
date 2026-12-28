@@ -17,6 +17,8 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Clutch pedal input; shifting without using the clutch increases clutch and gearbox wear. Unsafe reverse/forward engagement while rolling is blocked, and over-revving downshifts are rejected while recording gearbox and clutch damage.
 - Gear ratio, engine condition, clutch wear, gearbox wear and component health affect delivered wheel torque. A rev limiter reduces torque near redline; critical overheating shuts the engine down.
 - Brake wear reduces braking force; suspension wear reduces steering response and tire grip.
+- Each wheel has its own tire, brake and suspension condition: a damaged or removed component affects that corner's grip, steering stability or braking force instead of applying one averaged value to the whole car.
+- Technical inspection hides removed parts without disabling their GameObjects, so installing a replacement while the inspection view is open refreshes its visibility immediately; internal parts remain hidden in normal driving view.
 
 ### Workshop and service
 - Separate test area and workshop service bay.
