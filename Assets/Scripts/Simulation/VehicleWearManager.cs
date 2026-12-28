@@ -54,6 +54,10 @@ namespace CarMechanicSimulator3D.Simulation
                     case VehiclePartCondition.PartType.Suspension:
                         part.ApplyStress(speedFactor * suspensionStressAtSpeed);
                         break;
+                    case VehiclePartCondition.PartType.Tires:
+                        float tireStress = speedFactor * (0.035f + (car == null ? 0f : Mathf.Abs(car.SteeringInput) * 0.06f));
+                        part.ApplyStress(tireStress);
+                        break;
                     case VehiclePartCondition.PartType.Gearbox:
                         part.ApplyStress(rpmFactor * 0.35f);
                         break;
@@ -86,6 +90,8 @@ namespace CarMechanicSimulator3D.Simulation
             float suspensionHealth = 1f;
             float suspensionHealthSum = 0f;
             int suspensionPartCount = 0;
+            float tireHealthSum = 0f;
+            int tirePartCount = 0;
             float lubricationHealth = 1f;
             float fuelHealth = 1f;
             float electricalHealth = 1f;
@@ -108,15 +114,21 @@ namespace CarMechanicSimulator3D.Simulation
                             suspensionHealthSum += health;
                             suspensionPartCount++;
                             break;
+                        case VehiclePartCondition.PartType.Tires:
+                            tireHealthSum += health;
+                            tirePartCount++;
+                            break;
                     }
                 }
             }
             if (suspensionPartCount > 0) suspensionHealth = suspensionHealthSum / suspensionPartCount;
+            float tireHealth = tirePartCount > 0 ? tireHealthSum / tirePartCount : 1f;
             if (drivetrain != null)
                 drivetrain.SetMechanicalHealth(Mathf.Min(engineHealth, Mathf.Min(lubricationHealth, fuelHealth)), gearboxHealth, coolingHealth, clutchHealth, electricalHealth);
             if (car != null)
             {
                 car.SetSuspensionHealth(suspensionHealth);
+                car.SetTireHealth(tireHealth);
                 float brakeHealthSum = 0f;
                 int brakePartCount = 0;
                 foreach (VehiclePartCondition part in parts)
