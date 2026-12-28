@@ -55,7 +55,8 @@ namespace CarMechanicSimulator3D.UI
                     (car == null ? "" : "скорость " + car.SpeedKmh.ToString("0") + " км/ч | ") +
                     "двигатель " + (drivetrain.EngineRunning ? "включён" : "выключен") +
                     " | " + drivetrain.EngineRpm.ToString("0") + " об/мин | " +
-                    drivetrain.EngineTemperature.ToString("0") + " °C | передача " +
+                    drivetrain.EngineTemperature.ToString("0") + " °C (" + drivetrain.EngineTemperatureStatus + ") | ресурс мотора " +
+                    (100f - drivetrain.EngineWear).ToString("0") + "% | передача " +
                     drivetrain.GearLabel + " | топливо " + drivetrain.FuelLiters.ToString("0.0") + " л";
             return report;
         }
