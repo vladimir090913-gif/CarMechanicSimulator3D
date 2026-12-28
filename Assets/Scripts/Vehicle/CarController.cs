@@ -32,6 +32,7 @@ namespace CarMechanicSimulator3D.Vehicle
         private float tireHealth = 1f;
 
         public float SpeedKmh => GetComponent<Rigidbody>().velocity.magnitude * 3.6f;
+        public float SignedSpeedKmh => Vector3.Dot(GetComponent<Rigidbody>().velocity, transform.forward) * 3.6f;
         public float ThrottleInput => throttle;
         public float BrakeInput => brake;
         public float SteeringInput => steering;
