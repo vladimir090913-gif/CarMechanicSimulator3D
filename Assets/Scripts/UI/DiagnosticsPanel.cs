@@ -73,7 +73,11 @@ namespace CarMechanicSimulator3D.UI
             reportText.alignment = TextAnchor.UpperLeft;
             reportText.horizontalOverflow = HorizontalWrapMode.Wrap;
             reportText.verticalOverflow = VerticalWrapMode.Overflow;
+            reportText.rectTransform.anchorMin = new Vector2(0.02f, 1f);
+            reportText.rectTransform.anchorMax = new Vector2(0.98f, 1f);
             reportText.rectTransform.pivot = new Vector2(0.5f, 1f);
+            reportText.rectTransform.anchoredPosition = Vector2.zero;
+            reportText.rectTransform.sizeDelta = new Vector2(0f, 600f);
 
             reportScroll = viewportObject.GetComponent<ScrollRect>();
             reportScroll.content = reportContent;
