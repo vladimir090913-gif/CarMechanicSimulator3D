@@ -233,7 +233,7 @@ namespace CarMechanicSimulator3D.Simulation
             int currentDriveDirection = gearIndex == 0 ? -1 : gearIndex >= 2 ? 1 : 0;
             int nextDriveDirection = next == 0 ? -1 : next >= 2 ? 1 : 0;
             if (currentDriveDirection != 0 && nextDriveDirection != 0 &&
-                nextDriveDirection != 0 && currentDriveDirection != nextDriveDirection && Mathf.Abs(vehicleSpeedKmh) > 5f)
+                currentDriveDirection != nextDriveDirection && Mathf.Abs(vehicleSpeedKmh) > 5f)
                 return;
 
             float rpmBefore = EngineRpm;
@@ -244,6 +244,8 @@ namespace CarMechanicSimulator3D.Simulation
             if (harshDownshift)
             {
                 GearboxWear = Mathf.Clamp(GearboxWear + gearboxWearAtBadShift * 8f, 0f, 100f);
+                ClutchWear = Mathf.Clamp(ClutchWear + clutchWearPerShift * 0.5f, 0f, 100f);
+                SaveState();
                 return;
             }
 
