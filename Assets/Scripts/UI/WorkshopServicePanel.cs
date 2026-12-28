@@ -271,7 +271,8 @@ namespace CarMechanicSimulator3D.UI
             if (balanceText != null) balanceText.text = "БАЛАНС: " + credits + " CR" +
                 (drivetrain == null ? "" : " | ТОПЛИВО: " + drivetrain.FuelLiters.ToString("0.0") + " л");
             if (selectedText != null && selected != null)
-                selectedText.text = selected.GetStatus() + "\nКачество: " + selected.QualityName + "\n" +
+                selectedText.text = selected.GetStatus() + "\nКачество: " + selected.QualityName +
+                    "\nСостояние: " + selected.GetBehaviorAnalysis() + "\n" +
                     (selected.IsInstalled ? "Ремонт: " + Mathf.CeilToInt((100f - selected.Condition) * 3f) + " CR" : "Компонент снят — требуется установка") +
                     " | Установка/замена: " + (250 + Mathf.CeilToInt((100f - selected.Condition) * 8f)) + " CR";
             if (window != null && parts != null)
