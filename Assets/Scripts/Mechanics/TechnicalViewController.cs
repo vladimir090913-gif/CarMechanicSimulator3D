@@ -33,8 +33,15 @@ namespace CarMechanicSimulator3D.Mechanics
                     if (collider != null) collider.enabled = !enabled;
 
             if (engineParts != null)
+            {
                 foreach (GameObject part in engineParts)
-                    if (part != null) part.SetActive(enabled);
+                {
+                    if (part == null) continue;
+                    VehiclePartCondition condition = part.GetComponent<VehiclePartCondition>();
+                    // A removed component must remain absent even when technical view is reopened.
+                    part.SetActive(enabled && (condition == null || condition.IsInstalled));
+                }
+            }
         }
     }
 }
