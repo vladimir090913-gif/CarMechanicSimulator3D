@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using CarMechanicSimulator3D.Simulation;
+using CarMechanicSimulator3D.Vehicle;
 
 namespace CarMechanicSimulator3D.UI
 {
@@ -10,6 +11,24 @@ namespace CarMechanicSimulator3D.UI
         private Text infoText;
         private VehiclePartCondition selectedPart;
         private WorkshopServicePanel servicePanel;
+        private DrivetrainSimulator drivetrain;
+        private CarController car;
+        private float refreshTimer;
+
+        public void ConfigureSimulation(DrivetrainSimulator simulator, CarController vehicle)
+        {
+            drivetrain = simulator;
+            car = vehicle;
+        }
+
+        private void Update()
+        {
+            if (panel == null || !panel.activeSelf || selectedPart == null) return;
+            refreshTimer += Time.unscaledDeltaTime;
+            if (refreshTimer < 0.25f) return;
+            refreshTimer = 0f;
+            infoText.text = BuildInspectionText(selectedPart);
+        }
 
         private void Awake()
         {
@@ -23,9 +42,22 @@ namespace CarMechanicSimulator3D.UI
             if (part == null) return;
             if (panel == null) Build();
             selectedPart = part;
-            infoText.text = part.GetStatus() + "\n" + part.GetTechnicalDescription() + "\n" +
-                part.GetFailureSymptoms() + "\n" + part.GetBehaviorAnalysis();
+            infoText.text = BuildInspectionText(part);
             panel.SetActive(true);
+        }
+
+        private string BuildInspectionText(VehiclePartCondition part)
+        {
+            string report = part.GetStatus() + "\n" + part.GetTechnicalDescription() + "\n" +
+                part.GetFailureSymptoms() + "\n" + part.GetBehaviorAnalysis();
+            if (drivetrain != null)
+                report += "\n\nТЕКУЩАЯ СИМУЛЯЦИЯ: " +
+                    (car == null ? "" : "скорость " + car.SpeedKmh.ToString("0") + " км/ч | ") +
+                    "двигатель " + (drivetrain.EngineRunning ? "включён" : "выключен") +
+                    " | " + drivetrain.EngineRpm.ToString("0") + " об/мин | " +
+                    drivetrain.EngineTemperature.ToString("0") + " °C | передача " +
+                    drivetrain.GearLabel + " | топливо " + drivetrain.FuelLiters.ToString("0.0") + " л";
+            return report;
         }
 
         public void Hide()
