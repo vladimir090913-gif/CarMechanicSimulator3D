@@ -235,6 +235,8 @@ namespace CarMechanicSimulator3D.Simulation
             if (currentDriveDirection != 0 && nextDriveDirection != 0 &&
                 currentDriveDirection != nextDriveDirection && Mathf.Abs(vehicleSpeedKmh) > 5f)
                 return;
+            if (nextDriveDirection < 0 && vehicleSpeedKmh > 5f) return;
+            if (nextDriveDirection > 0 && vehicleSpeedKmh < -5f) return;
 
             float rpmBefore = EngineRpm;
             float targetRatio = Mathf.Abs(gearRatios[next] * finalDrive);
@@ -271,7 +273,7 @@ namespace CarMechanicSimulator3D.Simulation
             if (carController != null)
             {
                 throttle = carController.ThrottleInput;
-                vehicleSpeedKmh = carController.SpeedKmh;
+                vehicleSpeedKmh = carController.SignedSpeedKmh;
             }
 
             saveTimer += Time.unscaledDeltaTime;
