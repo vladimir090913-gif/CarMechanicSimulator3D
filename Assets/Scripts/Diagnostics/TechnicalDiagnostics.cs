@@ -48,10 +48,15 @@ namespace CarMechanicSimulator3D.Diagnostics
                 {
                     if (part == null) continue;
                     report.AppendLine(part.GetStatus());
-                    if (part.NeedsService)
+                    report.AppendLine("  АНАЛИЗ: " + part.GetBehaviorAnalysis());
+                    if (!part.IsInstalled)
                     {
-                        report.AppendLine("  -> " + part.GetFailureSymptoms());
-                        report.AppendLine("  -> Рекомендуется ремонт или замена.");
+                        report.AppendLine("  ДЕЙСТВИЕ: установить исправный компонент; связанная система сейчас ограничена.");
+                    }
+                    else if (part.NeedsService)
+                    {
+                        report.AppendLine("  СИМПТОМЫ: " + part.GetFailureSymptoms());
+                        report.AppendLine("  ДЕЙСТВИЕ: проверить узел и выполнить ремонт либо замену.");
                     }
                 }
                 report.AppendLine();
