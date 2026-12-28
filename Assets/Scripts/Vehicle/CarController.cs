@@ -36,6 +36,7 @@ namespace CarMechanicSimulator3D.Vehicle
         public float ThrottleInput => throttle;
         public float BrakeInput => brake;
         public float SteeringInput => steering;
+        public bool HandbrakeInput => handbrake;
 
         public void ConfigureDrivetrain(DrivetrainSimulator simulator) => drivetrain = simulator;
 
