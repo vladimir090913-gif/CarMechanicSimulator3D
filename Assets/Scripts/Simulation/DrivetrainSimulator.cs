@@ -55,6 +55,8 @@ namespace CarMechanicSimulator3D.Simulation
         public float FuelSystemHealth => fuelPartHealth;
         public float LubricationHealth => lubricationPartHealth;
         public float ExhaustHealth => exhaustPartHealth;
+        public float CoolingHealth => coolingPartHealth;
+        public float ElectricalHealth => electricalPartHealth;
         public float GearboxHealth => gearboxPartHealth;
         public float ClutchHealth => clutchPartHealth;
         public float ClutchSlipPercent => Mathf.Clamp01(
