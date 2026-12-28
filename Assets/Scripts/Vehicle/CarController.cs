@@ -29,15 +29,18 @@ namespace CarMechanicSimulator3D.Vehicle
         private DrivetrainSimulator drivetrain;
         private float brakeHealth = 1f;
         private float suspensionHealth = 1f;
+        private float tireHealth = 1f;
 
         public float SpeedKmh => GetComponent<Rigidbody>().velocity.magnitude * 3.6f;
         public float ThrottleInput => throttle;
         public float BrakeInput => brake;
+        public float SteeringInput => steering;
 
         public void ConfigureDrivetrain(DrivetrainSimulator simulator) => drivetrain = simulator;
 
         public void SetBrakeHealth(float health) => brakeHealth = Mathf.Clamp01(health);
         public void SetSuspensionHealth(float health) => suspensionHealth = Mathf.Clamp01(health);
+        public void SetTireHealth(float health) => tireHealth = Mathf.Clamp01(health);
 
         public void SetThrottle(float value) => throttle = Mathf.Clamp01(value);
         public void SetSteering(float value) => steering = Mathf.Clamp(value, -1f, 1f);
@@ -54,10 +57,11 @@ namespace CarMechanicSimulator3D.Vehicle
             float suspensionSteering = Mathf.Lerp(0.55f, 1f, suspensionHealth);
             frontLeft.steerAngle = steering * maxSteerAngle * steeringAtSpeed * suspensionSteering;
             frontRight.steerAngle = steering * maxSteerAngle * steeringAtSpeed * suspensionSteering;
-            SetGrip(frontLeft, suspensionHealth);
-            SetGrip(frontRight, suspensionHealth);
-            SetGrip(rearLeft, suspensionHealth);
-            SetGrip(rearRight, suspensionHealth);
+            float combinedGrip = suspensionHealth * tireHealth;
+            SetGrip(frontLeft, combinedGrip);
+            SetGrip(frontRight, combinedGrip);
+            SetGrip(rearLeft, combinedGrip);
+            SetGrip(rearRight, combinedGrip);
 
             float gearMultiplier = drivetrain == null ? 1f : drivetrain.DriveTorqueMultiplier;
             float torque = throttle * motorTorque * gearMultiplier;
