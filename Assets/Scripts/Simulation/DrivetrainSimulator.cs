@@ -78,8 +78,9 @@ namespace CarMechanicSimulator3D.Simulation
                 float engineHealth = EngineHealth;
                 float clutchHealth = 1f - Mathf.Clamp01(ClutchWear / 100f) * 0.55f;
                 float gearboxHealth = 1f - Mathf.Clamp01(GearboxWear / 100f) * 0.4f;
-                float revLimiter = EngineRpm > redlineRpm * 0.94f
-                    ? Mathf.Lerp(1f, 0.45f, Mathf.InverseLerp(redlineRpm * 0.94f, redlineRpm, EngineRpm))
+                float effectiveRedline = EffectiveRedlineRpm;
+                float revLimiter = EngineRpm > effectiveRedline * 0.94f
+                    ? Mathf.Lerp(1f, 0.25f, Mathf.InverseLerp(effectiveRedline * 0.94f, effectiveRedline, EngineRpm))
                     : 1f;
 
                 return selected / firstGear * enginePowerMultiplier * engineHealth * clutchHealth * gearboxHealth *
@@ -220,7 +221,7 @@ namespace CarMechanicSimulator3D.Simulation
             if (running && fuelPartHealth <= 0.05f) return;
             if (running && lubricationPartHealth <= 0.05f) return;
             if (running && EngineHealth <= 0.03f) return;
-            if (running && EngineTemperature >= overheatLimit) return;
+            if (running && EngineTemperature >= 110f) return;
 
             engineRunning = running;
             if (!engineRunning) throttle = 0f;
@@ -276,7 +277,7 @@ namespace CarMechanicSimulator3D.Simulation
             float targetRatio = Mathf.Abs(gearRatios[next] * finalDrive);
             float estimatedRpm = Mathf.Abs(vehicleSpeedKmh) * targetRatio * 7.4f;
             bool harshDownshift = !automaticShift && next < gearIndex &&
-                estimatedRpm > redlineRpm * 1.08f;
+                estimatedRpm > EffectiveRedlineRpm * 1.08f;
             if (harshDownshift)
             {
                 GearboxWear = Mathf.Clamp(GearboxWear + gearboxWearAtBadShift * 8f, 0f, 100f);
@@ -286,8 +287,8 @@ namespace CarMechanicSimulator3D.Simulation
             }
 
             gearIndex = next;
-            float gearboxDelay = Mathf.Lerp(0.9f, 0.35f, gearboxPartHealth);
-            shiftCooldown = (automaticShift ? 0.35f : 0.25f) / Mathf.Max(0.35f, gearboxDelay);
+            float gearboxDelayMultiplier = Mathf.Lerp(1f, 2.8f, 1f - Mathf.Clamp01(gearboxPartHealth));
+            shiftCooldown = (automaticShift ? 0.35f : 0.25f) * gearboxDelayMultiplier;
 
             float clutchFactor = clutchPedal > 0.5f ? 0.25f : 1.5f;
             ClutchWear = Mathf.Clamp(ClutchWear +
@@ -354,10 +355,12 @@ namespace CarMechanicSimulator3D.Simulation
             float targetTemperature = 70f + engineLoadHeat +
                 (1f - coolingPartHealth) * 45f + (1f - lubricationPartHealth) * 35f;
             float temperatureRate = targetTemperature > EngineTemperature ? 0.018f : 0.045f;
-            EngineTemperature = Mathf.Lerp(EngineTemperature, targetTemperature, Time.deltaTime * temperatureRate);
+            float idleCoolingBonus = throttle < 0.08f ? 0.35f : 0f;
+            EngineTemperature = Mathf.Lerp(EngineTemperature, targetTemperature,
+                Time.deltaTime * (temperatureRate + idleCoolingBonus));
 
             shiftCooldown = Mathf.Max(0f, shiftCooldown - Time.deltaTime);
-            if (EngineRpm > redlineRpm * 0.92f)
+            if (EngineRpm > EffectiveRedlineRpm * 0.92f)
                 EngineWear = Mathf.Clamp(EngineWear + engineWearAtRedline * Time.deltaTime, 0f, maxEngineWear);
 
             if (coolingPartHealth < 0.5f && EngineRpm > 2500f)
