@@ -48,6 +48,9 @@ namespace CarMechanicSimulator3D.Simulation
         public int CurrentGear => gearIndex - 1;
         public float ClutchPedal => clutchPedal;
         public float EngineHealth => 1f - Mathf.Clamp01(EngineWear / Mathf.Max(1f, maxEngineWear));
+        public float FuelSystemHealth => fuelPartHealth;
+        public float LubricationHealth => lubricationPartHealth;
+        public float ExhaustHealth => exhaustPartHealth;
         public string GearLabel => CurrentGear < 0 ? "R" : CurrentGear == 0 ? "N" : CurrentGear.ToString();
 
         public float DriveTorqueMultiplier
@@ -72,6 +75,7 @@ namespace CarMechanicSimulator3D.Simulation
 
                 return selected / firstGear * enginePowerMultiplier * engineHealth * clutchHealth * gearboxHealth *
                     enginePartHealth * gearboxPartHealth * clutchPartHealth *
+                    fuelPartHealth * Mathf.Lerp(0.72f, 1f, exhaustPartHealth) *
                     (1f - clutchPedal) * revLimiter;
             }
         }
@@ -85,6 +89,9 @@ namespace CarMechanicSimulator3D.Simulation
         private float clutchPartHealth = 1f;
         private float coolingPartHealth = 1f;
         private float electricalPartHealth = 1f;
+        private float lubricationPartHealth = 1f;
+        private float fuelPartHealth = 1f;
+        private float exhaustPartHealth = 1f;
         private float saveTimer;
         private const string SavePrefix = "CMS3D_Drivetrain_";
 
@@ -200,6 +207,8 @@ namespace CarMechanicSimulator3D.Simulation
         {
             if (running && FuelLiters <= 0.02f) return;
             if (running && electricalPartHealth <= 0.1f) return;
+            if (running && fuelPartHealth <= 0.05f) return;
+            if (running && lubricationPartHealth <= 0.05f) return;
             if (running && EngineTemperature >= overheatLimit) return;
 
             engineRunning = running;
@@ -215,13 +224,17 @@ namespace CarMechanicSimulator3D.Simulation
         }
 
         public void SetMechanicalHealth(float engineCondition, float gearboxCondition,
-            float coolingCondition, float clutchCondition, float electricalCondition)
+            float coolingCondition, float clutchCondition, float electricalCondition,
+            float lubricationCondition, float fuelCondition, float exhaustCondition)
         {
             enginePartHealth = Mathf.Clamp(engineCondition, 0f, 1.2f);
             gearboxPartHealth = Mathf.Clamp(gearboxCondition, 0f, 1.2f);
             coolingPartHealth = Mathf.Clamp(coolingCondition, 0f, 1.2f);
             clutchPartHealth = Mathf.Clamp(clutchCondition, 0f, 1.2f);
             electricalPartHealth = Mathf.Clamp01(electricalCondition);
+            lubricationPartHealth = Mathf.Clamp01(lubricationCondition);
+            fuelPartHealth = Mathf.Clamp01(fuelCondition);
+            exhaustPartHealth = Mathf.Clamp01(exhaustCondition);
         }
 
         private void ChangeGear(int direction, bool automaticShift)
@@ -302,16 +315,18 @@ namespace CarMechanicSimulator3D.Simulation
             float coupledRpm = Mathf.Max(idleRpm, Mathf.Abs(vehicleSpeedKmh) * ratio * 7.4f);
             float freeRpm = Mathf.Lerp(idleRpm, redlineRpm, throttle);
             float coupling = gearIndex == 1 ? 0f : 1f - clutchPedal;
-            float targetRpm = Mathf.Lerp(freeRpm, coupledRpm, coupling);
+            float fuelDelivery = Mathf.Lerp(0.45f, 1f, fuelPartHealth);
+            float targetRpm = Mathf.Lerp(freeRpm * fuelDelivery, coupledRpm, coupling);
             EngineRpm = Mathf.Clamp(Mathf.Lerp(EngineRpm <= 0f ? idleRpm : EngineRpm,
                 targetRpm, Time.deltaTime * 4f), idleRpm, redlineRpm);
 
             float rpmLoad = Mathf.InverseLerp(idleRpm, redlineRpm, EngineRpm);
             float fuelUse = (0.0002f + throttle * fuelConsumptionAtLoad * fuelConsumptionMultiplier *
-                (0.35f + rpmLoad)) * Time.deltaTime;
+                (0.35f + rpmLoad) * Mathf.Lerp(1.35f, 1f, fuelPartHealth)) * Time.deltaTime;
             FuelLiters = Mathf.Max(0f, FuelLiters - fuelUse);
 
-            float targetTemperature = 70f + rpmLoad * 35f + (1f - coolingPartHealth) * 45f;
+            float targetTemperature = 70f + rpmLoad * 35f +
+                (1f - coolingPartHealth) * 45f + (1f - lubricationPartHealth) * 35f;
             float temperatureRate = targetTemperature > EngineTemperature ? 0.018f : 0.045f;
             EngineTemperature = Mathf.Lerp(EngineTemperature, targetTemperature, Time.deltaTime * temperatureRate);
 
@@ -322,6 +337,18 @@ namespace CarMechanicSimulator3D.Simulation
             if (coolingPartHealth < 0.5f && EngineRpm > 2500f)
                 EngineWear = Mathf.Clamp(EngineWear +
                     (1f - coolingPartHealth) * 0.08f * Time.deltaTime, 0f, maxEngineWear);
+
+            if (lubricationPartHealth < 0.75f)
+                EngineWear = Mathf.Clamp(EngineWear +
+                    (1f - lubricationPartHealth) * 0.22f * Time.deltaTime, 0f, maxEngineWear);
+
+            if (lubricationPartHealth <= 0.02f)
+            {
+                engineRunning = false;
+                throttle = 0f;
+                SaveState();
+                return;
+            }
 
             if (FuelLiters <= 0.02f)
             {
