@@ -11,7 +11,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Manual transmission with reverse, neutral and six forward ratios.
 - Automatic transmission with basic upshift/downshift logic.
 - Workshop tuning menu with selectable Standard, Sport and Economy engine configurations, plus Street, Sport and Short-Ratio gearbox setups. Each setup changes engine output, rev limit, fuel use or gear ratios and is saved locally.
-- Engine RPM, speed, selected gear, temperature and fuel dashboard with overheating and low-fuel warnings.
+- Engine RPM, speed, selected gear, temperature and fuel dashboard with overheating and low-fuel warnings. High temperature accelerates engine wear; overheating reduces torque and eventually shuts the engine down. Engine wear also lowers the effective rev limit and power, while critical engine damage prevents restarting until repaired.
 - Engine start/stop control; the engine shuts down when fuel is exhausted.
 - 55-litre fuel tank with consumption based on engine load, persistent fuel level and paid refuelling in the workshop.
 - Clutch pedal input; shifting without using the clutch increases clutch and gearbox wear. A worn clutch slips under throttle and reduces torque transfer; a critically worn gearbox can reject shifts under load and increases shift delay as condition falls. Unsafe reverse/forward engagement while rolling is blocked, and over-revving downshifts are rejected while recording gearbox and clutch damage.
@@ -40,7 +40,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Technical report with drivetrain and component condition, including dedicated warnings for critical fuel delivery, lubrication and exhaust faults, clutch slip and gearbox shift faults.
 - Diagnostics panel with paid-workshop routing; there is no free repair-all shortcut.
 - Pause, slow motion, normal speed and fast-forward controls.
-- Wear increases under high RPM, braking, speed, clutch use and other simulated loads; component wear changes power delivery, grip, steering, cooling and braking.
+- Wear increases under high RPM, braking, speed, clutch use and other simulated loads. Engine and cooling components accumulate additional heat-related wear; engine output and rev limit fall as the engine degrades. Component wear changes power delivery, grip, steering, cooling and braking.
 
 ## Open in Unity
 
