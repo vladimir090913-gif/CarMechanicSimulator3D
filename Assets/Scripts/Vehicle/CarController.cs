@@ -30,6 +30,17 @@ namespace CarMechanicSimulator3D.Vehicle
         private readonly float[] brakeHealthByWheel = { 1f, 1f, 1f, 1f };
         private readonly float[] suspensionHealthByWheel = { 1f, 1f, 1f, 1f };
         private readonly float[] tireHealthByWheel = { 1f, 1f, 1f, 1f };
+        private readonly float[] brakeTemperatureByWheel = { 25f, 25f, 25f, 25f };
+        public float MaximumBrakeTemperature => Mathf.Max(
+            Mathf.Max(brakeTemperatureByWheel[0], brakeTemperatureByWheel[1]),
+            Mathf.Max(brakeTemperatureByWheel[2], brakeTemperatureByWheel[3]));
+        public float MaximumBrakeFadePercent => Mathf.Max(
+            Mathf.Max(GetBrakeFade(0), GetBrakeFade(1)),
+            Mathf.Max(GetBrakeFade(2), GetBrakeFade(3))) * 100f;
+        public float GetBrakeTemperature(int wheelIndex) =>
+            brakeTemperatureByWheel[Mathf.Clamp(wheelIndex, 0, 3)];
+        public float GetBrakeFade(int wheelIndex) =>
+            Mathf.Clamp01(Mathf.InverseLerp(180f, 480f, GetBrakeTemperature(wheelIndex))) * 0.72f;
 
         public float SpeedKmh => GetComponent<Rigidbody>().velocity.magnitude * 3.6f;
         public float SignedSpeedKmh => Vector3.Dot(GetComponent<Rigidbody>().velocity, transform.forward) * 3.6f;
@@ -95,12 +106,16 @@ namespace CarMechanicSimulator3D.Vehicle
             rearLeft.motorTorque = torque;
             rearRight.motorTorque = torque;
 
-            frontLeft.brakeTorque = brake * brakeTorque * brakeHealthByWheel[0];
-            frontRight.brakeTorque = brake * brakeTorque * brakeHealthByWheel[1];
-            rearLeft.brakeTorque = brake * brakeTorque * brakeHealthByWheel[2] +
-                (handbrake ? handbrakeTorque * brakeHealthByWheel[2] : 0f);
-            rearRight.brakeTorque = brake * brakeTorque * brakeHealthByWheel[3] +
-                (handbrake ? handbrakeTorque * brakeHealthByWheel[3] : 0f);
+            UpdateBrakeTemperature(0, brake);
+            UpdateBrakeTemperature(1, brake);
+            UpdateBrakeTemperature(2, Mathf.Max(brake, handbrake ? 0.7f : 0f));
+            UpdateBrakeTemperature(3, Mathf.Max(brake, handbrake ? 0.7f : 0f));
+            frontLeft.brakeTorque = brake * brakeTorque * brakeHealthByWheel[0] * (1f - GetBrakeFade(0));
+            frontRight.brakeTorque = brake * brakeTorque * brakeHealthByWheel[1] * (1f - GetBrakeFade(1));
+            rearLeft.brakeTorque = (brake * brakeTorque + (handbrake ? handbrakeTorque : 0f)) *
+                brakeHealthByWheel[2] * (1f - GetBrakeFade(2));
+            rearRight.brakeTorque = (brake * brakeTorque + (handbrake ? handbrakeTorque : 0f)) *
+                brakeHealthByWheel[3] * (1f - GetBrakeFade(3));
 
             UpdateWheelVisual(frontLeft, frontLeftVisual);
             UpdateWheelVisual(frontRight, frontRightVisual);
@@ -108,12 +123,23 @@ namespace CarMechanicSimulator3D.Vehicle
             UpdateWheelVisual(rearRight, rearRightVisual);
         }
 
+        private void UpdateBrakeTemperature(int index, float brakeInput)
+        {
+            float speedFactor = Mathf.InverseLerp(10f, 150f, SpeedKmh);
+            float heat = brakeInput * speedFactor * 95f;
+            float cooling = Mathf.Lerp(5f, 24f, speedFactor);
+            brakeTemperatureByWheel[index] = Mathf.Clamp(
+                brakeTemperatureByWheel[index] + (heat - cooling) * Time.fixedDeltaTime,
+                25f, 650f);
+        }
+
         private static void SetGrip(WheelCollider wheel, float health)
         {
             WheelFrictionCurve forward = wheel.forwardFriction;
             WheelFrictionCurve sideways = wheel.sidewaysFriction;
-            forward.stiffness = Mathf.Clamp(health, 0f, 1.15f);
-            sideways.stiffness = Mathf.Clamp(health, 0f, 1.15f);
+            float safeGrip = health < 0.12f ? Mathf.Min(health, 0.08f) : health;
+            forward.stiffness = Mathf.Clamp(safeGrip, 0.04f, 1.15f);
+            sideways.stiffness = Mathf.Clamp(safeGrip, 0.04f, 1.15f);
             wheel.forwardFriction = forward;
             wheel.sidewaysFriction = sideways;
         }
