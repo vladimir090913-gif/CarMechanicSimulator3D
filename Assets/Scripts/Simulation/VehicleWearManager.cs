@@ -55,9 +55,11 @@ namespace CarMechanicSimulator3D.Simulation
                         part.ApplyStress(speedFactor * suspensionStressAtSpeed);
                         break;
                     case VehiclePartCondition.PartType.Tires:
+                    {
                         float tireStress = speedFactor * (0.035f + (car == null ? 0f : Mathf.Abs(car.SteeringInput) * 0.06f));
                         part.ApplyStress(tireStress);
                         break;
+                    }
                     case VehiclePartCondition.PartType.Gearbox:
                         part.ApplyStress(rpmFactor * 0.35f);
                         break;
