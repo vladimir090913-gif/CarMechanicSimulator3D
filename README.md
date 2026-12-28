@@ -36,6 +36,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Part condition, replacement history, drivetrain wear, fuel, transmission mode, active repair contract and service credits are saved locally with PlayerPrefs.
 
 ### Diagnostics and simulation
+- The technical report includes a four-corner inspection summary with separate tire, brake and suspension condition, highlighting worn and critical values.
 - Technical report with drivetrain and component condition.
 - Diagnostics panel with paid-workshop routing; there is no free repair-all shortcut.
 - Pause, slow motion, normal speed and fast-forward controls.
