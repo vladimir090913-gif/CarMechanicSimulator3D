@@ -75,8 +75,8 @@ namespace CarMechanicSimulator3D.UI
             panelRect.anchorMin = new Vector2(0.5f, 0f);
             panelRect.anchorMax = new Vector2(0.5f, 0f);
             panelRect.pivot = new Vector2(0.5f, 0f);
-            panelRect.anchoredPosition = new Vector2(0f, 275f);
-            panelRect.sizeDelta = new Vector2(760f, 285f);
+            panelRect.anchoredPosition = new Vector2(0f, 255f);
+            panelRect.sizeDelta = new Vector2(820f, 350f);
             panel.GetComponent<Image>().color = new Color(0.025f, 0.045f, 0.07f, 0.94f);
 
             infoText = CreateText(panel.transform, "Part Info", new Vector2(0.04f, 0.36f),
