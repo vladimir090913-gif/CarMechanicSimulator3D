@@ -89,6 +89,14 @@ namespace CarMechanicSimulator3D.Simulation
             float gearboxHealth = 1f;
             float coolingHealth = 1f;
             float clutchHealth = 1f;
+            float engineQualitySum = 0f;
+            int enginePartCount = 0;
+            float gearboxQualitySum = 0f;
+            int gearboxPartCount = 0;
+            float coolingQualitySum = 0f;
+            int coolingPartCount = 0;
+            float clutchQualitySum = 0f;
+            int clutchPartCount = 0;
             float suspensionHealth = 1f;
             float suspensionHealthSum = 0f;
             int suspensionPartCount = 0;
@@ -102,13 +110,30 @@ namespace CarMechanicSimulator3D.Simulation
                 foreach (VehiclePartCondition part in parts)
                 {
                     if (part == null) continue;
-                    float health = part.IsInstalled ? part.Condition / 100f * part.PerformanceMultiplier : 0f;
+                    float conditionHealth = part.IsInstalled ? part.Condition / 100f : 0f;
+                    float health = conditionHealth * part.PerformanceMultiplier;
                     switch (part.Type)
                     {
-                        case VehiclePartCondition.PartType.Engine: engineHealth = Mathf.Min(engineHealth, health); break;
-                        case VehiclePartCondition.PartType.Gearbox: gearboxHealth = Mathf.Min(gearboxHealth, health); break;
-                        case VehiclePartCondition.PartType.Cooling: coolingHealth = Mathf.Min(coolingHealth, health); break;
-                        case VehiclePartCondition.PartType.Clutch: clutchHealth = Mathf.Min(clutchHealth, health); break;
+                        case VehiclePartCondition.PartType.Engine:
+                            engineHealth = Mathf.Min(engineHealth, conditionHealth);
+                            engineQualitySum += part.PerformanceMultiplier;
+                            enginePartCount++;
+                            break;
+                        case VehiclePartCondition.PartType.Gearbox:
+                            gearboxHealth = Mathf.Min(gearboxHealth, conditionHealth);
+                            gearboxQualitySum += part.PerformanceMultiplier;
+                            gearboxPartCount++;
+                            break;
+                        case VehiclePartCondition.PartType.Cooling:
+                            coolingHealth = Mathf.Min(coolingHealth, conditionHealth);
+                            coolingQualitySum += part.PerformanceMultiplier;
+                            coolingPartCount++;
+                            break;
+                        case VehiclePartCondition.PartType.Clutch:
+                            clutchHealth = Mathf.Min(clutchHealth, conditionHealth);
+                            clutchQualitySum += part.PerformanceMultiplier;
+                            clutchPartCount++;
+                            break;
                         case VehiclePartCondition.PartType.Lubrication: lubricationHealth = Mathf.Min(lubricationHealth, health); break;
                         case VehiclePartCondition.PartType.FuelSystem: fuelHealth = Mathf.Min(fuelHealth, health); break;
                         case VehiclePartCondition.PartType.Electrical: electricalHealth = Mathf.Min(electricalHealth, health); break;
@@ -125,8 +150,13 @@ namespace CarMechanicSimulator3D.Simulation
             }
             if (suspensionPartCount > 0) suspensionHealth = suspensionHealthSum / suspensionPartCount;
             float tireHealth = tirePartCount > 0 ? tireHealthSum / tirePartCount : 1f;
+            float engineQuality = enginePartCount > 0 ? engineQualitySum / enginePartCount : 1f;
+            float gearboxQuality = gearboxPartCount > 0 ? gearboxQualitySum / gearboxPartCount : 1f;
+            float coolingQuality = coolingPartCount > 0 ? coolingQualitySum / coolingPartCount : 1f;
+            float clutchQuality = clutchPartCount > 0 ? clutchQualitySum / clutchPartCount : 1f;
             if (drivetrain != null)
-                drivetrain.SetMechanicalHealth(Mathf.Min(engineHealth, Mathf.Min(lubricationHealth, fuelHealth)), gearboxHealth, coolingHealth, clutchHealth, electricalHealth);
+                drivetrain.SetMechanicalHealth(Mathf.Min(engineHealth, Mathf.Min(lubricationHealth, fuelHealth)) * engineQuality,
+                    gearboxHealth * gearboxQuality, coolingHealth * coolingQuality, clutchHealth * clutchQuality, electricalHealth);
             if (car != null)
             {
                 car.SetSuspensionHealth(suspensionHealth);
