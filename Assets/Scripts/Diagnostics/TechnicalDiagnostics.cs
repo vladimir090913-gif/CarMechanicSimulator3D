@@ -85,6 +85,12 @@ namespace CarMechanicSimulator3D.Diagnostics
             }
 
             report.AppendLine(drivetrain.GetDrivetrainStatus());
+            if (drivetrain.ClutchHealth <= 0.35f || drivetrain.ClutchSlipPercent >= 35f)
+                report.AppendLine("НЕИСПРАВНОСТЬ СЦЕПЛЕНИЯ: заметная пробуксовка, тяга теряется. Избегайте резкого разгона.");
+            if (drivetrain.GearboxHealth <= 0.18f)
+                report.AppendLine("КРИТИЧНО: КПП может отказывать при переключении под нагрузкой. Снизьте нагрузку и обслужите коробку.");
+            else if (drivetrain.GearboxHealth <= 0.5f)
+                report.AppendLine("ВНИМАНИЕ: переключения КПП замедлены из-за износа.");
             if (drivetrain.FuelSystemHealth <= 0.35f)
                 report.AppendLine("КРИТИЧНО: топливная система не обеспечивает стабильную подачу топлива.");
             else if (drivetrain.FuelSystemHealth <= 0.65f)
