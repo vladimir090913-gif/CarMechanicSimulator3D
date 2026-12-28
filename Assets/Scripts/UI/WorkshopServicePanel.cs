@@ -106,7 +106,7 @@ namespace CarMechanicSimulator3D.UI
                     button.gameObject.name = "Part " + i;
                     Text label = button.GetComponentInChildren<Text>();
                     label.alignment = TextAnchor.MiddleLeft;
-                    label.text = part.name + " — " + part.Condition.ToString("0") + "%" + (part.IsInstalled ? "" : " [СНЯТА]");
+                    label.text = part.name + " — " + part.Condition.ToString("0") + "% · " + part.QualityName + (part.IsInstalled ? "" : " [СНЯТА]");
                 }
             }
 
@@ -285,7 +285,7 @@ namespace CarMechanicSimulator3D.UI
                         if (item != null && parts[i] != null)
                         {
                             Text label = item.GetComponentInChildren<Text>();
-                            if (label != null) label.text = parts[i].name + " — " + parts[i].Condition.ToString("0") + "%" + (parts[i].IsInstalled ? "" : " [СНЯТА]");
+                            if (label != null) label.text = parts[i].name + " — " + parts[i].Condition.ToString("0") + "% · " + parts[i].QualityName + (parts[i].IsInstalled ? "" : " [СНЯТА]");
                         }
                     }
                 }
