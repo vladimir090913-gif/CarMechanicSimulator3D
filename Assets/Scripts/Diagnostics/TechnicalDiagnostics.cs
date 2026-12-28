@@ -85,6 +85,20 @@ namespace CarMechanicSimulator3D.Diagnostics
             }
 
             report.AppendLine(drivetrain.GetDrivetrainStatus());
+            if (drivetrain.FuelSystemHealth <= 0.35f)
+                report.AppendLine("КРИТИЧНО: топливная система не обеспечивает стабильную подачу топлива.");
+            else if (drivetrain.FuelSystemHealth <= 0.65f)
+                report.AppendLine("ВНИМАНИЕ: топливная система ограничивает отдачу двигателя.");
+
+            if (drivetrain.LubricationHealth <= 0.35f)
+                report.AppendLine("КРИТИЧНО: неисправность смазки быстро повреждает двигатель. Заглушите мотор.");
+            else if (drivetrain.LubricationHealth <= 0.65f)
+                report.AppendLine("ВНИМАНИЕ: износ системы смазки ускоряет нагрев и износ двигателя.");
+
+            if (drivetrain.ExhaustHealth <= 0.35f)
+                report.AppendLine("КРИТИЧНО: выхлопная система сильно ограничивает мощность.");
+            else if (drivetrain.ExhaustHealth <= 0.65f)
+                report.AppendLine("ВНИМАНИЕ: сопротивление выхлопа снижает отдачу двигателя.");
             if (!drivetrain.EngineRunning)
                 report.AppendLine("ДВИГАТЕЛЬ ВЫКЛЮЧЕН: проверьте топливо и запустите двигатель.");
             if (drivetrain.FuelPercent <= 10f)
