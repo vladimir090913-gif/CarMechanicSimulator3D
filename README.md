@@ -15,7 +15,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Engine start/stop control; the engine shuts down when fuel is exhausted.
 - 55-litre fuel tank with consumption based on engine load, persistent fuel level and paid refuelling in the workshop.
 - Clutch pedal input; shifting without using the clutch increases clutch and gearbox wear. Unsafe reverse/forward engagement while rolling is blocked, and over-revving downshifts are rejected while recording gearbox and clutch damage.
-- Gear ratio, engine condition, clutch wear, gearbox wear and component health affect delivered wheel torque. A rev limiter reduces torque near redline; critical overheating shuts the engine down.
+- Gear ratio, engine condition, clutch wear, gearbox wear and component health affect delivered wheel torque. A worn fuel system reduces fuel delivery and torque while increasing consumption; worn lubrication accelerates internal engine wear and heat, and a critically failed lubrication system stops the engine; exhaust restriction reduces delivered torque. A rev limiter reduces torque near redline; critical overheating shuts the engine down.
 - Brake wear reduces braking force; suspension wear reduces steering response and tire grip.
 - Each wheel has its own tire, brake and suspension condition: a damaged or removed component affects that corner's grip, steering stability or braking force instead of applying one averaged value to the whole car.
 - Technical inspection hides removed parts without disabling their GameObjects, so installing a replacement while the inspection view is open refreshes its visibility immediately; internal parts remain hidden in normal driving view.
@@ -37,7 +37,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 
 ### Diagnostics and simulation
 - The technical report includes a four-corner inspection summary with separate tire, brake and suspension condition, highlighting worn and critical values.
-- Technical report with drivetrain and component condition.
+- Technical report with drivetrain and component condition, including dedicated warnings for critical fuel delivery, lubrication and exhaust faults.
 - Diagnostics panel with paid-workshop routing; there is no free repair-all shortcut.
 - Pause, slow motion, normal speed and fast-forward controls.
 - Wear increases under high RPM, braking, speed, clutch use and other simulated loads; component wear changes power delivery, grip, steering, cooling and braking.
