@@ -49,15 +49,19 @@ namespace CarMechanicSimulator3D.Mechanics
                 if (!part.activeSelf) part.SetActive(true);
 
                 VehiclePartCondition condition = part.GetComponent<VehiclePartCondition>();
-                bool showPart = enabled && (condition == null || condition.IsInstalled);
+                if (condition != null)
+                {
+                    condition.SetTechnicalViewVisible(enabled);
+                    continue;
+                }
 
                 Renderer[] renderers = part.GetComponentsInChildren<Renderer>(true);
                 foreach (Renderer renderer in renderers)
-                    if (renderer != null) renderer.enabled = showPart;
+                    if (renderer != null) renderer.enabled = enabled;
 
                 Collider[] colliders = part.GetComponentsInChildren<Collider>(true);
                 foreach (Collider collider in colliders)
-                    if (collider != null) collider.enabled = showPart;
+                    if (collider != null) collider.enabled = enabled;
             }
         }
     }
