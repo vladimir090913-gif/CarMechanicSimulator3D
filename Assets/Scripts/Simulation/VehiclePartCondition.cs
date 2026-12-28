@@ -6,7 +6,7 @@ namespace CarMechanicSimulator3D.Simulation
     {
         public enum PartType
         {
-            Engine, Clutch, Gearbox, Brakes, Suspension, Cooling, Lubrication, FuelSystem, Electrical, Exhaust
+            Engine, Clutch, Gearbox, Brakes, Suspension, Tires, Cooling, Lubrication, FuelSystem, Electrical, Exhaust
         }
 
         [SerializeField] private PartType partType;
@@ -92,6 +92,7 @@ namespace CarMechanicSimulator3D.Simulation
                 case PartType.Gearbox: return "Меняет передаточное отношение и тягу на колёсах.";
                 case PartType.Brakes: return "Создаёт тормозное усилие для остановки автомобиля.";
                 case PartType.Suspension: return "Удерживает контакт колёс с дорогой и стабилизирует кузов.";
+                case PartType.Tires: return "Обеспечивают сцепление с дорогой, торможение и передачу тяги.";
                 case PartType.Cooling: return "Отводит тепло и защищает двигатель от перегрева.";
                 case PartType.Lubrication: return "Снижает трение и износ движущихся деталей.";
                 case PartType.FuelSystem: return "Подаёт топливо к двигателю.";
@@ -114,6 +115,7 @@ namespace CarMechanicSimulator3D.Simulation
                     case PartType.Gearbox: return "Возможны задержки и ухудшение переключения.";
                     case PartType.Brakes: return "Тормозной путь может увеличиться.";
                     case PartType.Suspension: return "Возможны ухудшение устойчивости и сцепления.";
+                    case PartType.Tires: return "Сцепление снижено, тормозной путь и риск скольжения увеличены.";
                     case PartType.Cooling: return "Температура двигателя может повышаться.";
                     case PartType.Lubrication: return "Растёт риск повышенного трения и перегрева.";
                     case PartType.FuelSystem: return "Возможны перебои подачи топлива.";
@@ -149,6 +151,9 @@ namespace CarMechanicSimulator3D.Simulation
                     break;
                 case PartType.Suspension:
                     effect = condition > 85f ? "Подвеска удерживает контакт колеса с дорогой." : condition > 65f ? "На неровностях устойчивость снижена." : condition > 35f ? "Управляемость и сцепление заметно ухудшены." : "Колесо плохо удерживает контакт с дорогой.";
+                    break;
+                case PartType.Tires:
+                    effect = condition > 85f ? "Протектор и сцепление в хорошем состоянии." : condition > 65f ? "Сцепление немного снижено, особенно на мокрой дороге." : condition > 35f ? "Ускорение, торможение и повороты становятся менее стабильными." : "Критически изношенная шина почти не обеспечивает безопасного сцепления.";
                     break;
                 case PartType.Cooling:
                     effect = condition > 85f ? "Охлаждение работает штатно." : condition > 65f ? "Запас охлаждения снижен под нагрузкой." : condition > 35f ? "Температура быстрее растёт; снизьте обороты." : "Риск перегрева критический.";
