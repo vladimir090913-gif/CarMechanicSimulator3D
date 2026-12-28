@@ -28,6 +28,10 @@ namespace CarMechanicSimulator3D.Mechanics
             {
                 float side = (wheel % 2 == 0) ? -1f : 1f;
                 float axle = wheel < 2 ? 1.25f : -1.25f;
+                GameObject tire = AddPart(PrimitiveType.Cylinder, "Tire " + (wheel + 1),
+                    new Vector3(side * 1.0f, 0.02f, axle),
+                    new Vector3(0.34f, 0.18f, 0.34f), new Color(0.055f, 0.06f, 0.065f));
+                tire.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
                 GameObject rotor = AddPart(PrimitiveType.Cylinder, "Brake Disc " + (wheel + 1),
                     new Vector3(side * 0.78f, 0.02f, axle),
                     new Vector3(0.10f, 0.27f, 0.27f), new Color(0.48f, 0.5f, 0.53f));
@@ -125,7 +129,8 @@ namespace CarMechanicSimulator3D.Mechanics
             parts.Add(part);
             VehiclePartCondition condition = part.AddComponent<VehiclePartCondition>();
             VehiclePartCondition.PartType type = VehiclePartCondition.PartType.Engine;
-            if (partName.Contains("Brake")) type = VehiclePartCondition.PartType.Brakes;
+            if (partName.Contains("Tire")) type = VehiclePartCondition.PartType.Tires;
+            else if (partName.Contains("Brake")) type = VehiclePartCondition.PartType.Brakes;
             else if (partName.Contains("Suspension")) type = VehiclePartCondition.PartType.Suspension;
             else if (partName.Contains("Gearbox") || partName.Contains("Driveshaft") || partName.Contains("Differential")) type = VehiclePartCondition.PartType.Gearbox;
             else if (partName.Contains("Clutch")) type = VehiclePartCondition.PartType.Clutch;
