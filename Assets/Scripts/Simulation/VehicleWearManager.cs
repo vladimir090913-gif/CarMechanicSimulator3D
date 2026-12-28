@@ -80,7 +80,7 @@ namespace CarMechanicSimulator3D.Simulation
                         part.ApplyStress(drivetrain != null && drivetrain.EngineRunning ? 0.004f : 0.001f);
                         break;
                     case VehiclePartCondition.PartType.Brakes:
-                        part.ApplyStress((car == null ? 0f : car.BrakeInput) * brakeStressWhileBraking);
+                        part.ApplyStress((car == null ? 0f : Mathf.Max(car.BrakeInput, car.HandbrakeInput ? 0.7f : 0f)) * brakeStressWhileBraking);
                         break;
                 }
             }
