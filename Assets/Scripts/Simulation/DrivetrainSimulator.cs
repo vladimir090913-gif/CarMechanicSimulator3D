@@ -51,6 +51,11 @@ namespace CarMechanicSimulator3D.Simulation
         public float FuelSystemHealth => fuelPartHealth;
         public float LubricationHealth => lubricationPartHealth;
         public float ExhaustHealth => exhaustPartHealth;
+        public float GearboxHealth => gearboxPartHealth;
+        public float ClutchHealth => clutchPartHealth;
+        public float ClutchSlipPercent => Mathf.Clamp01(
+            ((1f - clutchPartHealth) * 0.75f + Mathf.Clamp01(ClutchWear / 100f) * 0.25f) *
+            Mathf.Clamp01(throttle * 1.4f)) * 100f;
         public string GearLabel => CurrentGear < 0 ? "R" : CurrentGear == 0 ? "N" : CurrentGear.ToString();
 
         public float DriveTorqueMultiplier
@@ -74,7 +79,7 @@ namespace CarMechanicSimulator3D.Simulation
                     : 1f;
 
                 return selected / firstGear * enginePowerMultiplier * engineHealth * clutchHealth * gearboxHealth *
-                    enginePartHealth * gearboxPartHealth * clutchPartHealth *
+                    enginePartHealth * gearboxPartHealth * clutchPartHealth * (1f - ClutchSlipPercent / 100f) *
                     fuelPartHealth * Mathf.Lerp(0.72f, 1f, exhaustPartHealth) *
                     (1f - clutchPedal) * revLimiter;
             }
@@ -251,6 +256,16 @@ namespace CarMechanicSimulator3D.Simulation
             if (nextDriveDirection < 0 && vehicleSpeedKmh > 5f) return;
             if (nextDriveDirection > 0 && vehicleSpeedKmh < -5f) return;
 
+            bool gearboxShiftFault = gearboxPartHealth < 0.18f &&
+                (throttle > 0.55f || clutchPedal < 0.35f);
+            if (gearboxShiftFault)
+            {
+                GearboxWear = Mathf.Clamp(GearboxWear + gearboxWearAtBadShift * 3f, 0f, 100f);
+                ClutchWear = Mathf.Clamp(ClutchWear + clutchWearPerShift * 0.2f, 0f, 100f);
+                SaveState();
+                return;
+            }
+
             float rpmBefore = EngineRpm;
             float targetRatio = Mathf.Abs(gearRatios[next] * finalDrive);
             float estimatedRpm = Mathf.Abs(vehicleSpeedKmh) * targetRatio * 7.4f;
@@ -265,7 +280,8 @@ namespace CarMechanicSimulator3D.Simulation
             }
 
             gearIndex = next;
-            shiftCooldown = automaticShift ? 0.35f : 0.25f;
+            float gearboxDelay = Mathf.Lerp(0.9f, 0.35f, gearboxPartHealth);
+            shiftCooldown = (automaticShift ? 0.35f : 0.25f) / Mathf.Max(0.35f, gearboxDelay);
 
             float clutchFactor = clutchPedal > 0.5f ? 0.25f : 1.5f;
             ClutchWear = Mathf.Clamp(ClutchWear +
@@ -314,7 +330,8 @@ namespace CarMechanicSimulator3D.Simulation
                 Mathf.Abs(gearRatios[Mathf.Clamp(gearIndex, 0, gearRatios.Length - 1)] * finalDrive);
             float coupledRpm = Mathf.Max(idleRpm, Mathf.Abs(vehicleSpeedKmh) * ratio * 7.4f);
             float freeRpm = Mathf.Lerp(idleRpm, redlineRpm, throttle);
-            float coupling = gearIndex == 1 ? 0f : 1f - clutchPedal;
+            float clutchCoupling = (1f - clutchPedal) * Mathf.Lerp(0.25f, 1f, clutchPartHealth);
+            float coupling = gearIndex == 1 ? 0f : clutchCoupling;
             float fuelDelivery = Mathf.Lerp(0.45f, 1f, fuelPartHealth);
             float targetRpm = Mathf.Lerp(freeRpm * fuelDelivery, coupledRpm, coupling);
             EngineRpm = Mathf.Clamp(Mathf.Lerp(EngineRpm <= 0f ? idleRpm : EngineRpm,
@@ -388,8 +405,8 @@ namespace CarMechanicSimulator3D.Simulation
             return $"Двигатель: {(engineRunning ? "работает" : "выключен")}, {EngineRpm:0} об/мин, температура {EngineTemperature:0}°C, ресурс {100f - EngineWear:0.0}%\n" +
                    $"Аккумулятор: {electricalPartHealth * 100f:0}% | топливная система: {fuelPartHealth * 100f:0}%\n" +
                    $"Смазка: {lubricationPartHealth * 100f:0}% | выхлоп: {exhaustPartHealth * 100f:0}%\n" +
-                   $"Сцепление: износ {ClutchWear:0.0}%\n" +
-                   $"КПП: износ {GearboxWear:0.0}%\n" +
+                   $"Сцепление: износ {ClutchWear:0.0}% | пробуксовка {ClutchSlipPercent:0}%\n" +
+                   $"КПП: износ {GearboxWear:0.0}% | состояние {gearboxPartHealth * 100f:0}%\n" +
                    $"Топливо: {FuelLiters:0.0} / {fuelCapacity:0.0} л\n" +
                    $"Передача: {GearLabel} | режим: {(automaticTransmission ? "автомат" : "механика")}\n" +
                    $"Комплектация: {EnginePresetName} / {GearboxPresetName}\n" +
