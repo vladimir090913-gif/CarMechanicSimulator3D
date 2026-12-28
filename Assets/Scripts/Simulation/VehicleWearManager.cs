@@ -47,8 +47,10 @@ namespace CarMechanicSimulator3D.Simulation
                 {
                     case VehiclePartCondition.PartType.Engine:
                     {
+                        float luggingStress = drivetrain != null && car != null &&
+                            car.ThrottleInput > 0.7f && drivetrain.EngineRpm < 1700f ? 0.8f : 0f;
                         float heatStress = drivetrain == null ? 0f : Mathf.InverseLerp(95f, 125f, drivetrain.EngineTemperature) * 2.4f;
-                        part.ApplyStress(rpmFactor * engineStressAtHighRpm + heatStress);
+                        part.ApplyStress(rpmFactor * engineStressAtHighRpm + heatStress + luggingStress);
                         break;
                     }
                     case VehiclePartCondition.PartType.Cooling:
@@ -70,12 +72,19 @@ namespace CarMechanicSimulator3D.Simulation
                         break;
                     }
                     case VehiclePartCondition.PartType.Gearbox:
-                        part.ApplyStress(rpmFactor * 0.35f);
+                    {
+                        float highLoadStress = car != null && car.ThrottleInput > 0.75f ? 0.18f : 0f;
+                        part.ApplyStress(rpmFactor * 0.35f + highLoadStress);
                         break;
+                    }
                     case VehiclePartCondition.PartType.Clutch:
-                        part.ApplyStress((drivetrain == null ? 0f : drivetrain.ClutchPedal) * 0.5f +
-                            (car == null ? 0f : car.ThrottleInput) * 0.025f);
+                    {
+                        float pedal = drivetrain == null ? 0f : drivetrain.ClutchPedal;
+                        float throttleLoad = car == null ? 0f : car.ThrottleInput;
+                        float slippingLoad = throttleLoad * Mathf.Clamp01(1f - Mathf.Abs(pedal - 0.45f) * 2f);
+                        part.ApplyStress(pedal * 0.12f + slippingLoad * 0.42f + throttleLoad * 0.025f);
                         break;
+                    }
                     case VehiclePartCondition.PartType.Lubrication:
                         part.ApplyStress(rpmFactor * 0.22f);
                         break;
