@@ -169,7 +169,7 @@ namespace CarMechanicSimulator3D.Simulation
 
             if (drivetrain != null)
                 drivetrain.SetMechanicalHealth(
-                    Mathf.Min(engineHealth, Mathf.Min(lubricationHealth, fuelHealth)),
+                    engineHealth,
                     gearboxHealth, coolingHealth, clutchHealth, electricalHealth,
                     lubricationHealth, fuelHealth, exhaustHealth);
 
