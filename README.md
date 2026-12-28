@@ -28,6 +28,7 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 - Battery condition can prevent engine starting when it becomes critically low.
 - Four brake discs/calipers, four suspension struts/control arms and four individual tires have separate condition values. Tire wear accumulates at speed and during cornering; worn or removed tires reduce available grip and make handling less stable.
 - Service menu with repair, removal, installation/replacement actions, credits, paid refuelling and lift requirement for component removal/installation.
+- Every serviceable component can be upgraded from Standard to Sport or Heavy Duty quality. Sport parts improve performance but wear faster; Heavy Duty parts provide a smaller performance gain and last longer. Quality affects engine/drivetrain output, braking, tire grip or suspension handling as appropriate.
 - Removed components are visibly hidden in technical view and disable or weaken their related vehicle systems; missing critical engine/fuel parts stop the engine, while missing brakes or suspension remove their corresponding performance.
 - Repair contracts: accept an order for the most worn component, restore it to at least 95% condition and claim a credit reward. Active contract progress is saved.
 - Part condition, replacement history, drivetrain wear, fuel, transmission mode, active repair contract and service credits are saved locally with PlayerPrefs.
