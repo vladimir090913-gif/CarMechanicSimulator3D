@@ -357,6 +357,7 @@ namespace CarMechanicSimulator3D.Bootstrap
             upgrades.Configure(drivetrain, workshopMode, servicePanel);
             PartInspectionPanel inspectionPanel = canvasObject.AddComponent<PartInspectionPanel>();
             inspectionPanel.ConfigureService(servicePanel);
+            inspectionPanel.ConfigureSimulation(drivetrain, car);
             PartInspectionController inspectionController = gameCamera.gameObject.AddComponent<PartInspectionController>();
             inspectionController.Configure(gameCamera, technicalView, inspectionPanel);
 
