@@ -40,9 +40,9 @@ namespace CarMechanicSimulator3D.Vehicle
 
         public void ConfigureDrivetrain(DrivetrainSimulator simulator) => drivetrain = simulator;
 
-        public void SetBrakeHealth(float health) => brakeHealth = Mathf.Clamp01(health);
-        public void SetSuspensionHealth(float health) => suspensionHealth = Mathf.Clamp01(health);
-        public void SetTireHealth(float health) => tireHealth = Mathf.Clamp01(health);
+        public void SetBrakeHealth(float health) => brakeHealth = Mathf.Clamp(health, 0f, 1.2f);
+        public void SetSuspensionHealth(float health) => suspensionHealth = Mathf.Clamp(health, 0f, 1.2f);
+        public void SetTireHealth(float health) => tireHealth = Mathf.Clamp(health, 0f, 1.2f);
 
         public void SetThrottle(float value) => throttle = Mathf.Clamp01(value);
         public void SetSteering(float value) => steering = Mathf.Clamp(value, -1f, 1f);
@@ -56,7 +56,7 @@ namespace CarMechanicSimulator3D.Vehicle
 
             float speedSteeringFactor = Mathf.InverseLerp(0f, 150f, SpeedKmh);
             float steeringAtSpeed = Mathf.Lerp(1f, 0.48f, speedSteeringFactor);
-            float suspensionSteering = Mathf.Lerp(0.55f, 1f, suspensionHealth);
+            float suspensionSteering = 0.55f + Mathf.Min(1f, suspensionHealth) * 0.45f + Mathf.Max(0f, suspensionHealth - 1f) * 0.25f;
             frontLeft.steerAngle = steering * maxSteerAngle * steeringAtSpeed * suspensionSteering;
             frontRight.steerAngle = steering * maxSteerAngle * steeringAtSpeed * suspensionSteering;
             float combinedGrip = suspensionHealth * tireHealth;
@@ -86,8 +86,8 @@ namespace CarMechanicSimulator3D.Vehicle
         {
             WheelFrictionCurve forward = wheel.forwardFriction;
             WheelFrictionCurve sideways = wheel.sidewaysFriction;
-            forward.stiffness = Mathf.Lerp(0.55f, 1f, health);
-            sideways.stiffness = Mathf.Lerp(0.5f, 1f, health);
+            forward.stiffness = Mathf.Clamp(0.55f + health * 0.45f, 0.55f, 1.15f);
+            sideways.stiffness = Mathf.Clamp(0.5f + health * 0.5f, 0.5f, 1.15f);
             wheel.forwardFriction = forward;
             wheel.sidewaysFriction = sideways;
         }
