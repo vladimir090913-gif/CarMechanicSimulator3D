@@ -58,12 +58,14 @@ namespace CarMechanicSimulator3D.Simulation
                         break;
                     }
                     case VehiclePartCondition.PartType.Suspension:
-                        part.ApplyStress(speedFactor * suspensionStressAtSpeed);
+                        float corneringStress = car == null ? 0f : Mathf.Abs(car.SteeringInput) * speedFactor * 0.08f;
+                        part.ApplyStress(speedFactor * suspensionStressAtSpeed + corneringStress);
                         break;
                     case VehiclePartCondition.PartType.Tires:
                     {
-                        float tireStress = speedFactor * (0.035f +
-                            (car == null ? 0f : Mathf.Abs(car.SteeringInput) * 0.06f));
+                        float corneringLoad = car == null ? 0f : Mathf.Abs(car.SteeringInput) * speedFactor;
+                        float tireStress = speedFactor * (0.035f + corneringLoad * 0.12f +
+                            (car == null ? 0f : car.BrakeInput * 0.04f));
                         part.ApplyStress(tireStress);
                         break;
                     }
@@ -87,8 +89,10 @@ namespace CarMechanicSimulator3D.Simulation
                         part.ApplyStress(drivetrain != null && drivetrain.EngineRunning ? 0.004f : 0.001f);
                         break;
                     case VehiclePartCondition.PartType.Brakes:
-                        part.ApplyStress((car == null ? 0f :
-                            Mathf.Max(car.BrakeInput, car.HandbrakeInput ? 0.7f : 0f)) * brakeStressWhileBraking);
+                        float brakeInput = car == null ? 0f : Mathf.Max(car.BrakeInput, car.HandbrakeInput ? 0.7f : 0f);
+                        float brakeHeatStress = car == null ? 0f :
+                            Mathf.InverseLerp(180f, 420f, car.MaximumBrakeTemperature) * 0.45f;
+                        part.ApplyStress(brakeInput * brakeStressWhileBraking + brakeHeatStress);
                         break;
                 }
             }
