@@ -42,8 +42,12 @@ namespace CarMechanicSimulator3D.UI
                 if (temperatureText != null)
                 {
                     temperatureText.text = Mathf.RoundToInt(drivetrain.EngineTemperature) + " °C";
-                    temperatureText.color = drivetrain.EngineTemperature >= 110f ? Color.red :
-                        drivetrain.EngineTemperature >= 100f ? new Color(1f, 0.65f, 0.1f) : Color.white;
+                    if (car != null && car.MaximumBrakeFadePercent >= 15f)
+                        temperatureText.text += " | ТОРМОЗА " + (100f - car.MaximumBrakeFadePercent).ToString("0") + "%";
+                    temperatureText.color = drivetrain.EngineTemperature >= 110f ||
+                        (car != null && car.MaximumBrakeFadePercent >= 45f) ? Color.red :
+                        drivetrain.EngineTemperature >= 100f ||
+                        (car != null && car.MaximumBrakeFadePercent >= 15f) ? new Color(1f, 0.65f, 0.1f) : Color.white;
                 }
                 if (gearText != null)
                     gearText.text = drivetrain.GearLabel;
