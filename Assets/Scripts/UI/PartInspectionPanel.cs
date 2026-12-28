@@ -24,7 +24,7 @@ namespace CarMechanicSimulator3D.UI
             if (panel == null) Build();
             selectedPart = part;
             infoText.text = part.GetStatus() + "\n" + part.GetTechnicalDescription() + "\n" +
-                part.GetFailureSymptoms() + "\nНажми «В МАСТЕРСКУЮ», чтобы отремонтировать или заменить деталь за игровые кредиты.";
+                part.GetFailureSymptoms() + "\n" + part.GetBehaviorAnalysis();
             panel.SetActive(true);
         }
 
@@ -43,14 +43,14 @@ namespace CarMechanicSimulator3D.UI
             panelRect.anchorMin = new Vector2(0.5f, 0f);
             panelRect.anchorMax = new Vector2(0.5f, 0f);
             panelRect.pivot = new Vector2(0.5f, 0f);
-            panelRect.anchoredPosition = new Vector2(0f, 300f);
-            panelRect.sizeDelta = new Vector2(650f, 190f);
+            panelRect.anchoredPosition = new Vector2(0f, 275f);
+            panelRect.sizeDelta = new Vector2(760f, 285f);
             panel.GetComponent<Image>().color = new Color(0.025f, 0.045f, 0.07f, 0.94f);
 
-            infoText = CreateText(panel.transform, "Part Info", new Vector2(0.04f, 0.38f),
-                new Vector2(0.96f, 0.94f), 25);
+            infoText = CreateText(panel.transform, "Part Info", new Vector2(0.04f, 0.36f),
+                new Vector2(0.96f, 0.96f), 25);
             infoText.alignment = TextAnchor.MiddleCenter;
-            infoText.fontSize = 19;
+            infoText.fontSize = 17;
             CreateButton(panel.transform, "В МАСТЕРСКУЮ", new Vector2(-145f, 42f), OpenServiceForSelected);
             CreateButton(panel.transform, "ЗАКРЫТЬ", new Vector2(145f, 42f), Hide);
             panel.SetActive(false);
