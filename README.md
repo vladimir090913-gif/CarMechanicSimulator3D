@@ -37,10 +37,10 @@ Android-oriented 3D car mechanic and driving simulator prototype built with Unit
 
 ### Diagnostics and simulation
 - The technical report includes a four-corner inspection summary with separate tire, brake and suspension condition, highlighting worn and critical values.
-- Technical report with drivetrain and component condition, including dedicated warnings for critical fuel delivery, lubrication and exhaust faults, clutch slip and gearbox shift faults.
+- Technical report with drivetrain and component condition, including dedicated warnings for critical fuel delivery, lubrication, cooling, electrical, exhaust, clutch and gearbox faults. The report also shows brake-disc temperature and brake fade.
 - Diagnostics panel with paid-workshop routing; there is no free repair-all shortcut.
 - Pause, slow motion, normal speed and fast-forward controls.
-- Wear increases under high RPM, braking, speed, clutch use and other simulated loads. Engine and cooling components accumulate additional heat-related wear; engine output and rev limit fall as the engine degrades. Component wear changes power delivery, grip, steering, cooling and braking.
+- Wear increases under high RPM, engine lugging (high throttle at low RPM), braking, speed, cornering, clutch slip and other simulated loads. Engine and cooling components accumulate additional heat-related wear; engine output and rev limit fall as the engine degrades. Repeated hard braking heats each brake corner independently and causes brake fade until the discs cool. Component wear changes power delivery, grip, steering, cooling and braking.
 
 ## Open in Unity
 
