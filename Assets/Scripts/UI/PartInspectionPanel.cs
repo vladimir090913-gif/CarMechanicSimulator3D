@@ -83,6 +83,8 @@ namespace CarMechanicSimulator3D.UI
                 new Vector2(0.96f, 0.96f), 25);
             infoText.alignment = TextAnchor.MiddleCenter;
             infoText.fontSize = 17;
+            infoText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            infoText.verticalOverflow = VerticalWrapMode.Overflow;
             CreateButton(panel.transform, "В МАСТЕРСКУЮ", new Vector2(-145f, 42f), OpenServiceForSelected);
             CreateButton(panel.transform, "ЗАКРЫТЬ", new Vector2(145f, 42f), Hide);
             panel.SetActive(false);
