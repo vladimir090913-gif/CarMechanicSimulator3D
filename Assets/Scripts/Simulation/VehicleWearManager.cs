@@ -102,7 +102,7 @@ namespace CarMechanicSimulator3D.Simulation
                 foreach (VehiclePartCondition part in parts)
                 {
                     if (part == null) continue;
-                    float health = part.IsInstalled ? part.Condition / 100f : 0f;
+                    float health = part.IsInstalled ? part.Condition / 100f * part.PerformanceMultiplier : 0f;
                     switch (part.Type)
                     {
                         case VehiclePartCondition.PartType.Engine: engineHealth = Mathf.Min(engineHealth, health); break;
@@ -136,7 +136,7 @@ namespace CarMechanicSimulator3D.Simulation
                 foreach (VehiclePartCondition part in parts)
                 {
                     if (part == null || part.Type != VehiclePartCondition.PartType.Brakes) continue;
-                    brakeHealthSum += part.IsInstalled ? part.Condition / 100f : 0f;
+                    brakeHealthSum += part.IsInstalled ? part.Condition / 100f * part.PerformanceMultiplier : 0f;
                     brakePartCount++;
                 }
                 if (brakePartCount > 0) car.SetBrakeHealth(brakeHealthSum / brakePartCount);
