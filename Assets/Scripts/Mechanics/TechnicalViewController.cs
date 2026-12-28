@@ -24,23 +24,40 @@ namespace CarMechanicSimulator3D.Mechanics
         public void SetTechnicalView(bool enabled)
         {
             IsTechnicalView = enabled;
+
             if (bodyRenderers != null)
+            {
                 foreach (Renderer renderer in bodyRenderers)
                     if (renderer != null) renderer.enabled = !enabled;
+            }
 
             if (bodyColliders != null)
+            {
                 foreach (Collider collider in bodyColliders)
                     if (collider != null) collider.enabled = !enabled;
+            }
 
-            if (engineParts != null)
+            if (engineParts == null) return;
+
+            foreach (GameObject part in engineParts)
             {
-                foreach (GameObject part in engineParts)
-                {
-                    if (part == null) continue;
-                    VehiclePartCondition condition = part.GetComponent<VehiclePartCondition>();
-                    // A removed component must remain absent even when technical view is reopened.
-                    part.SetActive(enabled && (condition == null || condition.IsInstalled));
-                }
+                if (part == null) continue;
+
+                // Keep the object alive: the service menu may install a removed part
+                // while technical view is open. Disabling the GameObject here would
+                // leave it invisible after replacement until the view is toggled again.
+                if (!part.activeSelf) part.SetActive(true);
+
+                VehiclePartCondition condition = part.GetComponent<VehiclePartCondition>();
+                bool showPart = enabled && (condition == null || condition.IsInstalled);
+
+                Renderer[] renderers = part.GetComponentsInChildren<Renderer>(true);
+                foreach (Renderer renderer in renderers)
+                    if (renderer != null) renderer.enabled = showPart;
+
+                Collider[] colliders = part.GetComponentsInChildren<Collider>(true);
+                foreach (Collider collider in colliders)
+                    if (collider != null) collider.enabled = showPart;
             }
         }
     }
